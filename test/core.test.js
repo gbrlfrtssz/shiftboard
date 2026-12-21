@@ -135,4 +135,10 @@ assert.ok(ok(call({ action: 'markRead', actor: B })).updated > 0);
 assert.ok(ok(call({ action: 'clearNotifications', actor: B })).cleared > 0);
 assert.equal(ok(call({ action: 'sync', actor: B })).notifications.length, 0);
 assert.equal(ok(call({ action: 'markRead', actor: B })).updated, 0);
+// past offers are no longer sent once their shift day has passed (but stay in the sheet)
+now = Date.UTC(2026, 11, 29, 0, 5) - 10 * 3600000; // 29 Dec 00:05 Brisbane
+data = ok(call({ action: 'sync', actor: A }));
+assert.ok(data.offers.every(o => o.shift_date >= '2026-12-29'));
+assert.ok(data.history.every(hh => data.offers.some(o => o.id === hh.offer_id)));
+assert.ok(s.all('offers').some(o => o.shift_date < '2026-12-29')); // still stored
 console.log('All core tests passed');

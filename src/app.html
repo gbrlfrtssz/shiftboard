@@ -185,11 +185,13 @@ h2{font-size:18px;font-weight:700;margin:0}
 /* ---------- calendar ---------- */
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .cal-head h2{font-size:20px;font-stretch:85%}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .wd{font-size:12px;font-weight:600;color:var(--ink-3);text-align:center;padding:4px 0}
 .day{aspect-ratio:1/1.05;min-height:52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px;display:flex;flex-direction:column;align-items:stretch;text-align:left;transition:border-color .12s,transform .12s}
 .day:hover{border-color:var(--ink-3)}
-.day .dn{font-size:13px;font-weight:700}
+.day{min-width:0;overflow:hidden}
+.day .dn{font-size:13px;font-weight:700;white-space:nowrap}
+.day .dn small{font-size:10.5px;font-weight:600;color:var(--ink-3);margin-left:2px}
 .day.other{background:transparent;border-style:dashed;opacity:.55}
 .day.past{opacity:.45}
 .day.today{border:2px solid var(--brand)}
@@ -325,7 +327,7 @@ var STATUS_HELP = {
 /* ---------------- state ---------------- */
 var S = {
   me: null, data: { offers: [], interests: [], proposals: [], notifications: [], history: [] },
-  loaded: false, view: 'dashboard', filter: 'all', mode: 'calendar', month: null,
+  loaded: false, view: 'dashboard', filter: 'all', mode: 'calendar',
   myShift: { date: '', period: '' }, actTab: 'attention', online: true, syncing: false, discOpen: false
 };
 var modals = [];
@@ -425,7 +427,7 @@ function sync(quiet) {
   return api('sync').then(function (r) {
     S.syncing = false;
     if (r.ok) {
-      S.data = r.data; S.loaded = true; S.online = true;
+      S.data = hidePast(r.data); S.loaded = true; S.online = true;
       render(); refreshModals();
     } else if (r.code === 'NO_ACTOR') {
       try { localStorage.removeItem('shiftboard_me'); } catch (e) {}
@@ -451,6 +453,15 @@ function run(key, action, payload, btn) {
     if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = label; }
     return r;
   });
+}
+
+/** Offers whose shift day has passed disappear from the app (they stay in the spreadsheet). */
+function hidePast(d) {
+  var today = todayStr(), keep = {};
+  d.offers = d.offers.filter(function (o) { if (o.shift_date >= today) { keep[o.id] = 1; return true; } return false; });
+  ['interests', 'proposals', 'history'].forEach(function (t) { d[t] = d[t].filter(function (x) { return keep[x.offer_id]; }); });
+  d.notifications = d.notifications.filter(function (n) { return !n.offer_id || keep[n.offer_id]; });
+  return d;
 }
 
 /* ---------------- selectors ---------------- */
@@ -737,38 +748,38 @@ function filterBar() {
 
 /* ----- calendar ----- */
 function calendarView() {
-  if (!S.month) { var t = todayStr(); S.month = { y: +t.slice(0, 4), m: +t.slice(5, 7) - 1 }; }
-  return '<div class="page-head"><div><h1>Shift Calendar</h1><p class="sub">Open offers by shift date. Tap a day to see them.</p></div>' +
+  return '<div class="page-head"><div><h1>Shift Calendar</h1><p class="sub">The next 4 weeks. Tap a day to see its offers or post one.</p></div>' +
     '<div class="seg" role="group" aria-label="View"><button data-act="mode" data-m="calendar" aria-pressed="' + (S.mode === 'calendar') + '">' + ic('calendar', 'sm') + 'Calendar</button>' +
     '<button data-act="mode" data-m="list" aria-pressed="' + (S.mode === 'list') + '">' + ic('list', 'sm') + 'List</button></div></div>' +
     filterBar() + '<div style="margin-top:14px">' + (S.mode === 'list' ? offerList() : calendarGrid()) + '</div>';
 }
 function calendarGrid() {
-  var y = S.month.y, m = S.month.m;
-  var first = new Date(Date.UTC(y, m, 1));
-  var lead = (first.getUTCDay() + 6) % 7; // Monday first
-  var start = new Date(Date.UTC(y, m, 1 - lead));
+  // Rolling 4 weeks: starts on the Monday of this week (Brisbane time)
   var today = todayStr();
+  var startStr = SB.addDays(today, -((SB.dayOfWeek(today) + 6) % 7));
+  var start = new Date(startStr + 'T00:00:00Z');
+  var endStr = SB.addDays(startStr, 27);
+  var later = 0;
   var byDate = {};
   applyFilter(openOffers()).forEach(function (o) {
     var d = byDate[o.shift_date] || (byDate[o.shift_date] = { g: 0, b: 0, o: 0 });
     if (o.type === 'swap') d.o++; else if (o.type === 'pickup') d.b++; else d.g++;
+    if (o.shift_date > endStr) later++;
   });
-  var weeks = Math.ceil((lead + new Date(Date.UTC(y, m + 1, 0)).getUTCDate()) / 7);
+  var weeks = 4;
   var cells = '';
   ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (w) { cells += '<div class="wd">' + w + '</div>'; });
   for (var i = 0; i < weeks * 7; i++) {
     var d = new Date(start.getTime() + i * 864e5).toISOString().slice(0, 10);
     var c = byDate[d];
-    var cls = 'day' + (+d.slice(5, 7) - 1 !== m ? ' other' : '') + (d < today ? ' past' : '') + (d === today ? ' today' : '') + (c ? ' has' : '');
+    var cls = 'day' + (d < today ? ' past' : '') + (d === today ? ' today' : '') + (c ? ' has' : '');
     var label = SB.fmtDate(d, true) + (c ? ', ' + [c.g ? c.g + ' giveaway' : '', c.b ? c.b + ' pick up' : '', c.o ? c.o + ' swap' : ''].filter(Boolean).join(', ') : ', no offers');
-    cells += '<button class="' + cls + '" data-act="day" data-d="' + d + '" aria-label="' + h(label) + '"><span class="dn">' + (+d.slice(8)) + '</span>' +
+    cells += '<button class="' + cls + '" data-act="day" data-d="' + d + '" aria-label="' + h(label) + '"><span class="dn">' + (+d.slice(8)) + (+d.slice(8) === 1 || i === 0 ? '<small>' + SB.MONTHS[+d.slice(5, 7) - 1] + '</small>' : '') + '</span>' +
       (c ? '<span class="cnts">' + (c.g ? '<span class="cnt g">' + c.g + '</span>' : '') + (c.b ? '<span class="cnt b">' + c.b + '</span>' : '') + (c.o ? '<span class="cnt o">' + c.o + '</span>' : '') + '</span>' : '') + '</button>';
   }
-  return '<div class="panel"><div class="cal-head"><button class="iconbtn" data-act="month" data-dir="-1" aria-label="Previous month">' + ic('left') + '</button>' +
-    '<h2>' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m] + ' ' + y + '</h2>' +
-    '<button class="iconbtn" data-act="month" data-dir="1" aria-label="Next month">' + ic('right') + '</button></div>' +
+  return '<div class="panel"><div class="cal-head"><h2>' + SB.fmtDate(startStr) + ' to ' + SB.fmtDate(endStr) + '</h2></div>' +
     '<div class="cal">' + cells + '</div>' +
+    (later ? '<p class="muted" style="font-size:13px;margin:10px 0 0">' + plural(later, 'offer') + ' after ' + SB.fmtDate(endStr) + '. <button class="link" data-act="mode" data-m="list">See them in List</button></p>' : '') +
     '<div class="legend"><span><i style="background:var(--green)"></i>Giveaway</span><span><i style="background:var(--blue)"></i>Pick Up</span><span><i style="background:var(--orange)"></i>Swap</span><span><i style="border:2px solid var(--brand)"></i>Today</span></div></div>';
 }
 function offerList() {
@@ -1292,12 +1303,6 @@ var ACT = {
   tab: function (el) { S.actTab = el.getAttribute('data-tab'); render(); },
   filter: function (el) { S.filter = el.getAttribute('data-f'); render(); },
   mode: function (el) { S.mode = el.getAttribute('data-m'); render(); },
-  month: function (el) {
-    var d = +el.getAttribute('data-dir');
-    S.month.m += d;
-    if (S.month.m < 0) { S.month.m = 11; S.month.y--; } else if (S.month.m > 11) { S.month.m = 0; S.month.y++; }
-    render();
-  },
   msPeriod: function (el) { var p = el.getAttribute('data-p'); S.myShift.period = S.myShift.period === p ? '' : p; render(); },
   day: function (el) {
     var d = el.getAttribute('data-d');

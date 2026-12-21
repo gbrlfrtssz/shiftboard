@@ -297,18 +297,17 @@ var SB = (function () {
 
   Engine.prototype.sync = function (req) {
     var id = cleanId(req.actor && req.actor.employee_id);
-    var cutoff = addDays(brisbaneDate(this.now), -45);
-    var mine = {};
+    var today = brisbaneDate(this.now); // offers whose shift day has passed are no longer sent (they stay in the sheet)
     var self = this;
-    this.s.all('interests').forEach(function (x) { if (x.employee_id === id) mine[x.offer_id] = 1; });
-    this.s.all('proposals').forEach(function (x) { if (x.employee_id === id) mine[x.offer_id] = 1; });
     var offers = this.s.all('offers').filter(function (o) {
-      return o.shift_date >= cutoff || o.creator_id === id || o.selected_employee_id === id || mine[o.id];
+      return o.shift_date >= today;
     });
     var ids = {};
     offers.forEach(function (o) { ids[o.id] = 1; });
     var pick = function (t) { return self.s.all(t).filter(function (x) { return ids[x.offer_id]; }); };
-    var notes = this.s.all('notifications').filter(function (n) { return n.employee_id === id && n.read !== '2'; }); // '2' = cleared
+    var notes = this.s.all('notifications').filter(function (n) { // '2' = cleared; drop notes about past offers
+      return n.employee_id === id && n.read !== '2' && (!n.offer_id || ids[n.offer_id]);
+    });
     notes = notes.slice(-150);
     return {
       server_time: iso(this.now),
