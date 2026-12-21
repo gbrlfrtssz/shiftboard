@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#93001C">
+<title>SHIFTBOARD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#93001C; --brand-2:#7A0017; --brand-deep:#5C0012; --brand-bg:#F8E6E9;
+  --paper:#F3F2F2; --surface:#FFFFFF; --ink:#16202A; --ink-2:#47535F; --ink-3:#7D8893; --line:#DCE2E0; --line-2:#EBEFEE;
+  --green:#15805A; --green-bg:#E2F2EA; --green-line:#B9DFCB;
+  --orange:#C9600F; --orange-bg:#FCEADB; --orange-line:#F3C9A3;
+  --blue:#1D67B0; --blue-bg:#E2EDF8; --pend:#6A3DB4; --pend-bg:#EEE7F8; --red:#B83333; --red-bg:#FBE7E7;
+  --muted-bg:#E9EDEC; --shadow:0 1px 2px rgba(22,32,42,.06),0 6px 20px -12px rgba(22,32,42,.25);
+  --r-sm:8px; --r:12px; --r-lg:18px;
+  --font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --nav-h:64px; --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);font-size:15px;line-height:1.45;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.sm{width:16px;height:16px}
+
+/* ---------- shell ---------- */
+.shell{min-height:100%;display:flex}
+.side{display:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff}
+.top-row{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1120px;margin:0 auto;width:100%}
+.word{font-weight:800;font-stretch:72%;font-size:22px;letter-spacing:.02em;line-height:1}
+.word small{display:block;font-size:11px;font-weight:500;font-stretch:100%;letter-spacing:0;opacity:.65;margin-top:3px}
+.top .sp{flex:1}
+.iconbtn{position:relative;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:inherit}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+.badge{position:absolute;top:4px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:var(--brand);box-shadow:0 0 0 2px var(--brand);font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
+.avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px}
+.syncdot{width:8px;height:8px;border-radius:50%;background:#5FD3A0;opacity:.9}
+.syncdot.busy{background:#F2B560;animation:pulse 1s infinite}
+.syncdot.off{background:#F07A7A}
+@keyframes pulse{50%{opacity:.35}}
+
+.disc{background:var(--brand-deep);color:#F6E3E6;font-size:13px}
+.disc-in{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:flex-start}
+.disc b{color:#fff}
+.disc button{color:#fff;text-decoration:underline;text-underline-offset:2px;font-size:13px;white-space:nowrap}
+.disc .full{margin:6px 0 0}
+
+.content{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:20px 16px calc(var(--nav-h) + 90px + var(--safe-b))}
+.demo{background:#FFF4D6;color:#6B4B00;font-size:13px;text-align:center;padding:6px 12px}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:var(--safe-b)}
+.tabbar button{flex:1;height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink-3);position:relative}
+.tabbar button[aria-current="page"]{color:var(--brand)}
+.tabbar button[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--brand)}
+.tabbar .badge{top:8px;right:calc(50% - 20px);background:var(--brand);color:#fff;box-shadow:0 0 0 2px #fff}
+.fab{position:fixed;right:16px;bottom:calc(var(--nav-h) + 16px + var(--safe-b));z-index:31;height:52px;padding:0 20px 0 16px;border-radius:26px;background:var(--brand);color:#fff;display:flex;align-items:center;gap:8px;font-weight:700;box-shadow:0 8px 24px -8px rgba(147,0,28,.6)}
+.fab:active{transform:scale(.97)}
+
+@media (min-width:900px){
+  .toasts{bottom:24px}
+  .side{display:flex;flex-direction:column;width:236px;flex:none;position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);padding:18px 12px}
+  .side .word{color:var(--brand);padding:4px 10px 18px}
+  .side .word small{opacity:1;color:var(--ink-3)}
+  .side nav{display:flex;flex-direction:column;gap:2px}
+  .side nav button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--ink-2);text-align:left;position:relative}
+  .side nav button:hover{background:var(--paper)}
+  .side nav button[aria-current="page"]{background:var(--brand-bg);color:var(--brand)}
+  .side nav .count{margin-left:auto;background:var(--brand);color:#fff;font-size:11px;border-radius:9px;padding:1px 7px}
+  .side .new{margin:16px 0;height:46px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+  .side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line-2)}
+  .side .me .avatar{background:var(--brand);color:#fff}
+  .side .me div{flex:1;min-width:0;font-size:13px}
+  .side .me b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side .me button{color:var(--ink-3)}
+  .top .word,.top .avatar,.tabbar,.fab{display:none}
+  .content{padding:28px 32px 60px}
+}
+
+/* ---------- type ---------- */
+h1{font-size:28px;line-height:1.15;font-weight:800;font-stretch:80%;margin:0 0 4px;letter-spacing:-.005em}
+h2{font-size:18px;font-weight:700;margin:0}
+.sub{color:var(--ink-2);margin:0}
+.muted{color:var(--ink-3)}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;justify-content:space-between;margin-bottom:18px}
+.section{margin-top:28px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.link{color:var(--brand);font-weight:600;font-size:14px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:10px;font-weight:700;font-size:15px;border:1.5px solid transparent;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.green{background:var(--green);color:#fff}
+.btn.orange{background:var(--orange);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--ink-3)}
+.btn.danger{background:var(--surface);border-color:#E7BDBD;color:var(--red)}
+.btn.sm{height:36px;padding:0 12px;font-size:14px;border-radius:8px}
+.btn.block{width:100%}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ---------- chips / pills ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:17px;border:1.5px solid var(--line);background:var(--surface);font-size:14px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip .n{font-size:12px;opacity:.7}
+.type{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.type.giveaway{color:var(--green)}
+.type.pickup{color:var(--blue)}
+.type.swap{color:var(--orange)}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--muted-bg);color:var(--ink-2);white-space:nowrap}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.available,.status.interest_received{background:#E4E9E8;color:var(--ink)}
+.status.selected{background:var(--pend-bg);color:var(--pend)}
+.status.completed{background:var(--ink);color:#fff}
+.status.expired,.status.cancelled,.status.not_completed{background:var(--muted-bg);color:var(--ink-3)}
+.seg{display:inline-flex;background:var(--muted-bg);border-radius:10px;padding:3px}
+.seg button{height:34px;padding:0 14px;border-radius:8px;font-weight:600;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* ---------- docket (offer card) ---------- */
+.dockets{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.docket{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 14px 18px;position:relative;overflow:hidden;transition:border-color .15s,transform .12s}
+.docket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--green)}
+.docket.swap::before{background:var(--orange)}
+.docket.pickup::before{background:var(--blue)}
+.docket.closed::before{background:var(--line)}
+.docket:hover{border-color:var(--ink-3)}
+.docket:active{transform:scale(.99)}
+.docket .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.docket .time{font-size:26px;font-weight:700;font-stretch:72%;line-height:1.1;margin:8px 0 2px;letter-spacing:-.005em}
+.docket .date{font-weight:600;color:var(--ink-2)}
+.docket .meta{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink-3)}
+.docket .meta span{display:inline-flex;align-items:center;gap:5px}
+.docket .want{margin-top:8px;font-size:13.5px;color:var(--ink-2)}
+.docket .want b{color:var(--orange)}
+.tag{font-size:12px;font-weight:700;color:var(--pend);background:var(--pend-bg);padding:2px 8px;border-radius:6px}
+
+/* ---------- panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat:hover{border-color:var(--ink-3)}
+.stat .n{font-size:34px;font-weight:800;font-stretch:72%;line-height:1}
+.stat .l{font-size:13.5px;color:var(--ink-2);margin-top:6px;font-weight:600}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;font-size:14px;background:#FFF5E1;color:#6E4A05;border:1px solid #F4DDAD}
+.notice.info{background:var(--pend-bg);color:#283A9E;border-color:#CBD2F5}
+.notice.firm{background:var(--brand-deep);color:#EEF2F5;border:0}
+.notice.firm b{color:#fff}
+.notice p{margin:0}
+.notice p+p{margin-top:4px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line-2);text-align:left;width:100%}
+.li:last-child{border-bottom:0}
+.li .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--green)}
+.li .dot.swap{background:var(--orange)}
+.li .dot.pickup{background:var(--blue)}
+.li .body{flex:1;min-width:0}
+.li .t{font-weight:600}
+.li .s{font-size:13px;color:var(--ink-3)}
+.li .end{flex:none;text-align:right}
+.empty{text-align:center;padding:36px 16px;color:var(--ink-2)}
+.empty h3{margin:0 0 6px;font-size:16px;color:var(--ink)}
+.empty p{margin:0 0 14px;font-size:14px}
+.grid2{display:grid;gap:20px}
+@media (min-width:960px){.grid2{grid-template-columns:1.15fr .85fr}}
+
+/* ---------- calendar ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cal-head h2{font-size:20px;font-stretch:85%}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:12px;font-weight:600;color:var(--ink-3);text-align:center;padding:4px 0}
+.day{aspect-ratio:1/1.05;min-height:52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px;display:flex;flex-direction:column;align-items:stretch;text-align:left;transition:border-color .12s,transform .12s}
+.day:hover{border-color:var(--ink-3)}
+.day .dn{font-size:13px;font-weight:700}
+.day.other{background:transparent;border-style:dashed;opacity:.55}
+.day.past{opacity:.45}
+.day.today{border:2px solid var(--brand)}
+.day.has{cursor:pointer}
+.day .cnts{margin-top:auto;display:flex;flex-wrap:wrap;gap:3px}
+.cnt{font-size:11.5px;font-weight:700;color:#fff;border-radius:5px;padding:1px 5px;line-height:1.35}
+.cnt.g{background:var(--green)} .cnt.b{background:var(--blue)} .cnt.o{background:var(--orange)}
+@media (min-width:700px){.cal{gap:6px}.day{aspect-ratio:auto;height:92px;padding:8px}.day .dn{font-size:14px}.cnt{font-size:12.5px;padding:2px 7px}}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink-2);margin-top:10px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.myshift{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label,.flabel{font-weight:600;font-size:14px}
+.field .hint{font-size:12.5px;color:var(--ink-3)}
+.input{height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--surface);width:100%;font-size:16px}
+.input:focus{outline:none;border-color:var(--brand)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ferr{color:var(--red);font-size:13.5px;margin:-4px 0 12px}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.opt button{height:38px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line);font-weight:600;font-size:14px;background:var(--surface)}
+.opt button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:#fff}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px;margin:4px 0 14px}
+.check input{width:20px;height:20px;accent-color:var(--brand)}
+.typepick{display:grid;gap:10px}
+.typepick button{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.typepick button:hover{border-color:var(--brand)}
+.typepick .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;flex:none}
+.typepick .ic.g{background:var(--green-bg);color:var(--green)} .typepick .ic.b{background:var(--blue-bg);color:var(--blue)} .typepick .ic.o{background:var(--orange-bg);color:var(--orange)}
+.typepick b{display:block;font-size:16px}
+.typepick span{font-size:13.5px;color:var(--ink-2)}
+.prefbox{border:1.5px dashed var(--orange-line);background:#FFFaF5;border-radius:var(--r);padding:14px 14px 2px;margin-bottom:14px}
+
+/* ---------- modal / sheet ---------- */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(16,24,32,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease-out}
+.sheet{background:var(--paper);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:var(--r-lg) var(--r-lg) 0 0;animation:up .22s cubic-bezier(.2,.8,.3,1);padding-bottom:var(--safe-b)}
+.sheet.small{max-width:440px}
+@media (min-width:700px){.scrim{align-items:center;padding:24px}.sheet{border-radius:var(--r-lg);max-height:88vh}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.sheet-head{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line-2)}
+.sheet-head h2{flex:1;font-size:17px}
+.sheet-head .iconbtn:hover{background:var(--muted-bg)}
+.sheet-body{padding:16px}
+.sheet-foot{position:sticky;bottom:0;background:var(--paper);padding:12px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line-2);display:flex;gap:10px}
+.sheet-foot .btn{flex:1}
+.bigtime{font-size:clamp(30px,8.5vw,40px);font-weight:800;font-stretch:70%;line-height:1.05;letter-spacing:-.01em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:14px 0}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;font-weight:600}
+.pair{display:grid;gap:8px}
+.pair .side-a,.pair .side-b{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.pair small{display:block;color:var(--ink-3);font-size:12.5px;margin-bottom:2px}
+.pair b{display:block}
+.cands{display:flex;flex-direction:column;gap:8px}
+.cand{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cand .pos{width:28px;height:28px;border-radius:50%;background:var(--muted-bg);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.cand .body{flex:1;min-width:0}
+.cand .nm{font-weight:700}
+.cand .s{font-size:13px;color:var(--ink-3)}
+.m{font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px}
+.m.yes{background:var(--green-bg);color:var(--green)} .m.no{background:var(--orange-bg);color:var(--orange)}
+.sms{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:12px}
+.sms.mine{border-color:var(--brand)}
+.sms-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line-2);font-weight:700;font-size:14px}
+.sms pre{margin:0;padding:12px;white-space:pre-wrap;font-family:var(--font);font-size:14.5px;line-height:1.5}
+details.hist{margin-top:18px}
+details.hist summary{cursor:pointer;font-weight:700;padding:8px 0}
+.tl{list-style:none;margin:6px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 12px 6px;font-size:13.5px}
+.tl li::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--ink-3)}
+.tl .when{color:var(--ink-3);font-size:12.5px}
+.round{font-size:12px;font-weight:700;color:var(--ink-3);margin:6px 0 4px -14px}
+
+/* ---------- notifications ---------- */
+.note{display:flex;gap:12px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;text-align:left;width:100%;margin-bottom:8px}
+.note.unread{border-color:var(--brand);box-shadow:inset 4px 0 0 var(--brand)}
+.note .nd{width:10px;height:10px;border-radius:50%;background:var(--brand);margin-top:6px;flex:none}
+.note.read .nd{background:transparent}
+.note p{margin:0;font-size:14.5px}
+.note .when{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+
+/* ---------- login ---------- */
+.login{min-height:100%;display:flex;flex-direction:column;background:var(--brand);color:#fff}
+.login-top{padding:28px 20px 0;max-width:460px;width:100%;margin:0 auto}
+.login .word{font-size:40px}
+.login-card{background:var(--paper);color:var(--ink);border-radius:var(--r-lg) var(--r-lg) 0 0;margin-top:28px;flex:1;padding:26px 20px 30px}
+.login-card .in{max-width:420px;margin:0 auto}
+@media (min-width:700px){.login{justify-content:center;align-items:center;padding:30px}.login-top{padding:0}.login-card{border-radius:var(--r-lg);flex:none;max-width:460px;width:100%}}
+
+/* ---------- toast / skeleton ---------- */
+.toasts{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + 84px + var(--safe-b));z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.toast{pointer-events:auto;background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);animation:up .2s ease-out;max-width:480px}
+.toast.err{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.sk{background:linear-gradient(90deg,var(--line-2),#F8FAF9,var(--line-2));background-size:200% 100%;animation:shim 1.2s infinite;border-radius:var(--r);height:120px}
+@keyframes shim{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modals"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================================
+   CONFIG — paste your Google Apps Script Web App URL between the quotes.
+   Leave it empty to run SHIFTBOARD in demo mode (data stays in this browser).
+   ====================================================================== */
+var API_URL = "https://script.google.com/macros/s/AKfycbym2KCIkVhtB0KUXb-Pl0kgHtmWY-MJm7VjTq4V4YGvAZaGPmyiprm2_oZF98avwgqVGg/exec";
+</script>
+<script>
+/* ==========================================================================
+   SHIFTBOARD core logic
+   Shared by the Google Apps Script backend and the in-browser demo mode.
+   Pure rule-based logic. No AI. Times use Australia/Brisbane (UTC+10, no DST).
+   ========================================================================== */
+var SB = (function () {
+  'use strict';
+
+  var TABLES = {
+    employees: ['employee_id', 'full_name', 'created_at', 'last_seen_at'],
+    offers: ['id', 'type', 'creator_id', 'creator_name', 'shift_date', 'start_time', 'end_time', 'period',
+      'pref_date', 'pref_start', 'pref_end', 'pref_period', 'status', 'round',
+      'selected_employee_id', 'selected_employee_name', 'selected_proposal_id', 'selected_at',
+      'sms_generated_at', 'expires_at', 'last_outcome', 'created_at', 'updated_at', 'client_req_id'],
+    interests: ['id', 'offer_id', 'round', 'employee_id', 'employee_name', 'created_at', 'client_req_id'],
+    proposals: ['id', 'offer_id', 'round', 'employee_id', 'employee_name', 'shift_date', 'start_time',
+      'end_time', 'period', 'is_match', 'created_at', 'client_req_id'],
+    notifications: ['id', 'employee_id', 'offer_id', 'type', 'message', 'read', 'created_at'],
+    history: ['id', 'offer_id', 'round', 'action', 'actor_id', 'actor_name', 'details', 'created_at']
+  };
+  var KEYS = { employees: 'employee_id' }; // everything else uses "id"
+
+  var ACTIVE = ['available', 'interest_received', 'selected'];
+  var OPEN = ['available', 'interest_received'];
+  var TYPES = ['giveaway', 'pickup', 'swap'];
+  var PERIODS_WEEKDAY = ['Breakfast', 'Dinner'];
+  var PERIODS_WEEKEND = ['Breakfast', 'Lunch', 'Dinner'];
+  var TZ_OFFSET_MS = 10 * 3600000; // Australia/Brisbane
+  var EXPIRY_MS = 4 * 3600000;     // offers expire 4 hours before shift start
+
+  var TYPE_LABEL = { giveaway: 'Giveaway', pickup: 'Pick Up', swap: 'Swap' };
+  var STATUS_LABEL = {
+    available: 'Available',
+    interest_received: 'Interest Received',
+    selected: 'Selected / Awaiting Supervisor Approval',
+    completed: 'Completed',
+    not_completed: 'Not Completed',
+    expired: 'Expired',
+    cancelled: 'Cancelled'
+  };
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ---------- small helpers ---------- */
+  function err(code, message, extra) {
+    var e = new Error(message);
+    e.code = code;
+    e.extra = extra || null;
+    return e;
+  }
+  function newId(prefix) {
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function iso(ms) { return new Date(ms).toISOString(); }
+  function str(v) { return v == null ? '' : String(v).trim(); }
+  function cleanName(v) { return str(v).replace(/\s+/g, ' ').slice(0, 60); }
+  function cleanId(v) { return str(v).replace(/\s+/g, '').toUpperCase().slice(0, 30); }
+  function int(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
+  function inArr(a, v) { return a.indexOf(v) !== -1; }
+
+  function validDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    var p = d.split('-');
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return dt.getUTCFullYear() === +p[0] && dt.getUTCMonth() === +p[1] - 1 && dt.getUTCDate() === +p[2];
+  }
+  function validTime(t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
+  function dayOfWeek(d) { var p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); }
+  function isWeekend(d) { var w = dayOfWeek(d); return w === 0 || w === 6; }
+  function periodsFor(d) { return validDate(d) && isWeekend(d) ? PERIODS_WEEKEND : PERIODS_WEEKDAY; }
+
+  /** UTC milliseconds for a Brisbane local date + time */
+  function shiftStartMs(date, time) {
+    var d = date.split('-'), t = time.split(':');
+    return Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0], +t[1]) - TZ_OFFSET_MS;
+  }
+  /** 4 hours before the shift. A pick up request with no time closes at the start of that day. */
+  function expiresAtIso(date, time) { return time ? iso(shiftStartMs(date, time) - EXPIRY_MS) : iso(shiftStartMs(date, '00:00')); }
+  function usesProposals(o) { return o.type === 'swap' || o.type === 'pickup'; }
+  /** Brisbane local "YYYY-MM-DD" for a UTC ms timestamp */
+  function brisbaneDate(ms) { return new Date(ms + TZ_OFFSET_MS).toISOString().slice(0, 10); }
+  function addDays(date, n) {
+    var p = date.split('-');
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10);
+  }
+
+  function fmtDate(d, long) {
+    if (!validDate(d)) return d || '';
+    var p = d.split('-');
+    var w = dayOfWeek(d);
+    return (long ? DAYS_LONG[w] : DAYS[w]) + ' ' + (+p[2]) + ' ' + MONTHS[+p[1] - 1];
+  }
+  function fmtTime(t) {
+    if (!validTime(t)) return t || '';
+    var h = +t.slice(0, 2), m = t.slice(3);
+    var ap = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ':' + m + ' ' + ap;
+  }
+  /** Format a Brisbane date-time from an ISO string, e.g. "1:30 PM, Wed 24 Dec" */
+  function fmtDateTime(isoStr) {
+    if (!isoStr) return '';
+    var local = new Date(new Date(isoStr).getTime() + TZ_OFFSET_MS).toISOString();
+    return fmtTime(local.slice(11, 16)) + ', ' + fmtDate(local.slice(0, 10));
+  }
+  function fmtShift(date, start, end, period, long) {
+    // only the start time is used; long form reads naturally in SMS ("Sunday 3 Jan starting at 6:30 AM")
+    var s = fmtDate(date, long) + (start ? (long ? ' starting at ' : ', ') + fmtTime(start) : (long ? ', any time' : ', any time'));
+    if (period) s += ' (' + period + ')';
+    return s;
+  }
+  function offerShift(o, long) { return fmtShift(o.shift_date, o.start_time, o.end_time, o.period, long); }
+  function proposalShift(p, long) { return fmtShift(p.shift_date, p.start_time, p.end_time, p.period, long); }
+  function hasPreference(o) { return !!(o.pref_date || o.pref_start || o.pref_period); }
+  function preferenceText(o) {
+    if (!hasPreference(o)) return 'Open to any shift';
+    var parts = [];
+    if (o.pref_date) parts.push(fmtDate(o.pref_date));
+    if (o.pref_start) parts.push(fmtTime(o.pref_start));
+    if (o.pref_period) parts.push(parts.length ? '(' + o.pref_period + ')' : o.pref_period + ' shift');
+    return parts.join(', ').replace(', (', ' (');
+  }
+
+  /** Does a proposed shift match the creator's preferred shift? */
+  function isMatch(offer, p) {
+    if (offer.type === 'pickup') { // the shift offered must fit the requested day/time
+      if (p.shift_date !== offer.shift_date) return false;
+      if (offer.start_time && offer.start_time !== p.start_time) return false;
+      if (offer.period && offer.period !== p.period) return false;
+      return true;
+    }
+    if (!hasPreference(offer)) return true; // no preference = any shift is fine
+    if (offer.pref_date && offer.pref_date !== p.shift_date) return false;
+    if (offer.pref_start && offer.pref_start !== p.start_time) return false;
+    if (offer.pref_period && offer.pref_period !== p.period) return false;
+    return true;
+  }
+
+  /* ---------- SMS drafts (rule-based templates) ---------- */
+  function smsDrafts(offer, proposal) {
+    var A = offer.creator_name, Aid = offer.creator_id;
+    var B = offer.selected_employee_name, Bid = offer.selected_employee_id;
+    var shiftA = offerShift(offer, true);
+    var sign = function (n, id) { return '\n\n' + n + ' (ID ' + id + ')'; };
+    var creatorMsg, otherMsg;
+    if (offer.type === 'giveaway') {
+      creatorMsg = 'Hi team,\n\nI would like to give away my shift on ' + shiftA + ' to ' + B + ' (ID ' + Bid + ').\n\n' +
+        B + ' will also message about this request shortly. Could you please let us know if this can be approved?\n\nThank you!' + sign(A, Aid);
+      otherMsg = 'Hi team,\n\nI would like to pick up ' + A + '\'s shift on ' + shiftA + '.\n\n' +
+        A + ' will also message about this request shortly. Could you please let us know if this can be approved?\n\nThank you!' + sign(B, Bid);
+    } else if (offer.type === 'pickup') {
+      // A asked to pick up a shift; B gives their shift to A
+      var shiftP = proposal ? proposalShift(proposal, true) : shiftA;
+      creatorMsg = 'Hi team,\n\nI would like to pick up ' + B + '\'s shift on ' + shiftP + '.\n\n' +
+        B + ' will also message about this request shortly. Could you please let us know if this can be approved?\n\nThank you!' + sign(A, Aid);
+      otherMsg = 'Hi team,\n\nI would like to give away my shift on ' + shiftP + ' to ' + A + ' (ID ' + Aid + ').\n\n' +
+        A + ' will also message about this request shortly. Could you please let us know if this can be approved?\n\nThank you!' + sign(B, Bid);
+    } else {
+      var shiftB = proposal ? proposalShift(proposal, true) : '[shift]';
+      creatorMsg = 'Hi team,\n\nI would like to request a shift swap with ' + B + ' (ID ' + Bid + ').\n\n' +
+        '- I would work ' + B + '\'s shift on ' + shiftB + '\n- ' + B + ' would work my shift on ' + shiftA + '\n\n' +
+        B + ' will also message about this request shortly. Could you please let us know if this swap can be approved?\n\nThank you!' + sign(A, Aid);
+      otherMsg = 'Hi team,\n\nI would like to request a shift swap with ' + A + ' (ID ' + Aid + ').\n\n' +
+        '- I would work ' + A + '\'s shift on ' + shiftA + '\n- ' + A + ' would work my shift on ' + shiftB + '\n\n' +
+        A + ' will also message about this request shortly. Could you please let us know if this swap can be approved?\n\nThank you!' + sign(B, Bid);
+    }
+    return {
+      creator: { name: A, id: Aid, text: creatorMsg },
+      other: { name: B, id: Bid, text: otherMsg }
+    };
+  }
+
+  /* ---------- engine bound to a store ----------
+     store API: all(table) -> array of row objects (strings)
+                insert(table, obj)
+                update(table, key, patch) */
+  function Engine(store, nowMs) {
+    this.s = store;
+    this.now = nowMs;
+  }
+  Engine.prototype.find = function (table, key) {
+    var k = KEYS[table] || 'id';
+    var rows = this.s.all(table);
+    for (var i = 0; i < rows.length; i++) if (rows[i][k] === key) return rows[i];
+    return null;
+  };
+  Engine.prototype.where = function (table, fn) { return this.s.all(table).filter(fn); };
+  Engine.prototype.log = function (offer, action, actor, details) {
+    this.s.insert('history', {
+      id: newId('h'), offer_id: offer.id, round: offer.round, action: action,
+      actor_id: actor ? actor.employee_id : 'system', actor_name: actor ? actor.full_name : 'SHIFTBOARD',
+      details: details || '', created_at: iso(this.now)
+    });
+  };
+  Engine.prototype.notify = function (employeeId, offer, type, message) {
+    if (!employeeId) return;
+    this.s.insert('notifications', {
+      id: newId('n'), employee_id: employeeId, offer_id: offer ? offer.id : '', type: type,
+      message: message, read: '0', created_at: iso(this.now)
+    });
+  };
+  Engine.prototype.touch = function (offer, patch) {
+    patch.updated_at = iso(this.now);
+    this.s.update('offers', offer.id, patch);
+    for (var k in patch) offer[k] = patch[k];
+  };
+  /** Employees involved in the current round (interests or proposals) */
+  Engine.prototype.candidates = function (offer, round) {
+    var r = String(round == null ? offer.round : round);
+    var table = usesProposals(offer) ? 'proposals' : 'interests';
+    var seen = {}, out = [];
+    this.where(table, function (x) { return x.offer_id === offer.id && String(x.round) === r; })
+      .forEach(function (x) { if (!seen[x.employee_id]) { seen[x.employee_id] = 1; out.push(x.employee_id); } });
+    return out;
+  };
+  Engine.prototype.actor = function (req) {
+    var id = cleanId(req.actor && req.actor.employee_id);
+    if (!id) throw err('NO_ACTOR', 'Please sign in again.');
+    var emp = this.find('employees', id);
+    if (!emp) throw err('NO_ACTOR', 'Employee not found. Please sign in again.');
+    return emp;
+  };
+  Engine.prototype.offer = function (id) {
+    var o = this.find('offers', str(id));
+    if (!o) throw err('NOT_FOUND', 'This offer could not be found.');
+    return o;
+  };
+  Engine.prototype.byReq = function (table, reqId) {
+    if (!reqId) return null;
+    var rows = this.where(table, function (r) { return r.client_req_id === reqId; });
+    return rows[0] || null;
+  };
+
+  /** Expire open offers whose expiry time has passed. Returns number expired. */
+  Engine.prototype.sweep = function () {
+    var self = this, count = 0;
+    this.where('offers', function (o) {
+      return inArr(OPEN, o.status) && o.expires_at && new Date(o.expires_at).getTime() <= self.now;
+    }).forEach(function (o) {
+      var cands = self.candidates(o);
+      self.touch(o, { status: 'expired' });
+      self.log(o, 'expired', null, 'Expired automatically 4 hours before the shift start.');
+      self.notify(o.creator_id, o, 'expired', 'Your ' + TYPE_LABEL[o.type] + ' offer for ' + offerShift(o) + ' has expired.');
+      cands.forEach(function (c) {
+        self.notify(c, o, 'expired', 'An offer you responded to has expired: ' + TYPE_LABEL[o.type] + ', ' + offerShift(o) + '.');
+      });
+      count++;
+    });
+    return count;
+  };
+  Engine.prototype.needsSweep = function () {
+    var self = this;
+    return this.s.all('offers').some(function (o) {
+      return inArr(OPEN, o.status) && o.expires_at && new Date(o.expires_at).getTime() <= self.now;
+    });
+  };
+
+  /** Active shifts this employee is already involved in (for conflict warnings) */
+  Engine.prototype.conflicts = function (employeeId, date, start) {
+    var self = this, out = [];
+    var same = function (d, s) { return d === date && s === start; };
+    this.s.all('offers').forEach(function (o) {
+      if (!inArr(ACTIVE, o.status)) return;
+      if (o.creator_id === employeeId && o.type !== 'pickup' && same(o.shift_date, o.start_time)) {
+        out.push({ offer_id: o.id, text: 'Your ' + TYPE_LABEL[o.type] + ' offer for ' + offerShift(o) + ' (' + STATUS_LABEL[o.status] + ')' });
+      }
+      if (usesProposals(o)) {
+        self.where('proposals', function (p) {
+          return p.offer_id === o.id && String(p.round) === String(o.round) && p.employee_id === employeeId &&
+            same(p.shift_date, p.start_time) && (o.status !== 'selected' || o.selected_proposal_id === p.id);
+        }).forEach(function () {
+          out.push({ offer_id: o.id, text: (o.type === 'swap' ? 'Your swap proposal to ' : 'Your shift offered to ') + o.creator_name + ' (' + STATUS_LABEL[o.status] + ')' });
+        });
+      }
+    });
+    return out;
+  };
+
+  /* ---------- actions ---------- */
+  Engine.prototype.login = function (req) {
+    var name = cleanName(req.full_name), id = cleanId(req.employee_id);
+    if (name.length < 2) throw err('VALIDATION', 'Please enter your full name.');
+    if (!id) throw err('VALIDATION', 'Please enter your Employee ID.');
+    var emp = this.find('employees', id);
+    if (!emp) {
+      emp = { employee_id: id, full_name: name, created_at: iso(this.now), last_seen_at: iso(this.now) };
+      this.s.insert('employees', emp);
+      return { employee: { employee_id: id, full_name: name }, created: true };
+    }
+    if (emp.full_name.toLowerCase() !== name.toLowerCase() && !req.confirm) {
+      throw err('NAME_MISMATCH', 'This Employee ID is already registered under a different name.', { registered_name: emp.full_name });
+    }
+    this.s.update('employees', id, { last_seen_at: iso(this.now) });
+    return { employee: { employee_id: id, full_name: emp.full_name }, created: false };
+  };
+
+  Engine.prototype.sync = function (req) {
+    var id = cleanId(req.actor && req.actor.employee_id);
+    var cutoff = addDays(brisbaneDate(this.now), -45);
+    var mine = {};
+    var self = this;
+    this.s.all('interests').forEach(function (x) { if (x.employee_id === id) mine[x.offer_id] = 1; });
+    this.s.all('proposals').forEach(function (x) { if (x.employee_id === id) mine[x.offer_id] = 1; });
+    var offers = this.s.all('offers').filter(function (o) {
+      return o.shift_date >= cutoff || o.creator_id === id || o.selected_employee_id === id || mine[o.id];
+    });
+    var ids = {};
+    offers.forEach(function (o) { ids[o.id] = 1; });
+    var pick = function (t) { return self.s.all(t).filter(function (x) { return ids[x.offer_id]; }); };
+    var notes = this.s.all('notifications').filter(function (n) { return n.employee_id === id; });
+    notes = notes.slice(-150);
+    return {
+      server_time: iso(this.now),
+      offers: offers, interests: pick('interests'), proposals: pick('proposals'),
+      history: pick('history'), notifications: notes
+    };
+  };
+
+  Engine.prototype.createOffer = function (req) {
+    var me = this.actor(req);
+    var dup = this.byReq('offers', req.client_req_id);
+    if (dup) return { offer: dup, duplicate: true };
+    var type = str(req.type);
+    if (!inArr(TYPES, type)) throw err('VALIDATION', 'Please choose an offer type.');
+    var o = {
+      shift_date: str(req.shift_date), start_time: str(req.start_time), end_time: '', period: str(req.period),
+      pref_date: '', pref_start: '', pref_end: '', pref_period: ''
+    };
+    if (!validDate(o.shift_date)) throw err('VALIDATION', 'Please enter a valid shift date.');
+    var anyTime = type === 'pickup' && !o.start_time;
+    if (!anyTime && !validTime(o.start_time)) throw err('VALIDATION', 'Please enter a valid start time.');
+    if (o.period && !inArr(PERIODS_WEEKEND, o.period)) throw err('VALIDATION', 'Invalid shift period.');
+    if (type === 'swap') {
+      o.pref_date = str(req.pref_date); o.pref_start = str(req.pref_start);
+      o.pref_period = str(req.pref_period);
+      if (o.pref_date && !validDate(o.pref_date)) throw err('VALIDATION', 'Please enter a valid preferred date.');
+      if (o.pref_start && !validTime(o.pref_start)) throw err('VALIDATION', 'Please enter a valid preferred start time.');
+      if (o.pref_period && !inArr(PERIODS_WEEKEND, o.pref_period)) throw err('VALIDATION', 'Invalid preferred period.');
+    }
+    var expires = expiresAtIso(o.shift_date, o.start_time);
+    if (new Date(expires).getTime() <= this.now) {
+      throw err('TOO_LATE', anyTime ? 'That day has already started, so this request can no longer be published.'
+        : 'This shift starts in less than 4 hours (or has already started), so it can no longer be published.');
+    }
+    if (!req.force && type !== 'pickup') {
+      var c = this.conflicts(me.employee_id, o.shift_date, o.start_time);
+      if (c.length) throw err('CONFLICT', 'This shift is already involved in another active negotiation.', { conflicts: c });
+    }
+    var offer = {
+      id: newId('of'), type: type, creator_id: me.employee_id, creator_name: me.full_name,
+      shift_date: o.shift_date, start_time: o.start_time, end_time: o.end_time, period: o.period,
+      pref_date: o.pref_date, pref_start: o.pref_start, pref_end: o.pref_end, pref_period: o.pref_period,
+      status: 'available', round: '1', selected_employee_id: '', selected_employee_name: '', selected_proposal_id: '',
+      selected_at: '', sms_generated_at: '', expires_at: expires, last_outcome: '',
+      created_at: iso(this.now), updated_at: iso(this.now), client_req_id: str(req.client_req_id)
+    };
+    this.s.insert('offers', offer);
+    this.log(offer, 'created', me, TYPE_LABEL[type] + ' offer published' + (req.force ? ' (conflict warning acknowledged)' : '') + '.');
+    return { offer: offer };
+  };
+
+  Engine.prototype.assertOpen = function (o) {
+    if (!inArr(OPEN, o.status)) {
+      throw err('NOT_OPEN', 'This offer is no longer open (' + STATUS_LABEL[o.status] + ').');
+    }
+    if (new Date(o.expires_at).getTime() <= this.now) throw err('NOT_OPEN', 'This offer has expired.');
+  };
+
+  Engine.prototype.expressInterest = function (req) {
+    var me = this.actor(req);
+    var o = this.offer(req.offer_id);
+    if (o.type !== 'giveaway') throw err('VALIDATION', o.type === 'swap' ? 'Use "Propose a Swap" for swap offers.' : 'Use "Offer My Shift" for pick up requests.');
+    var dup = this.byReq('interests', req.client_req_id);
+    if (dup) return { interest: dup, duplicate: true };
+    this.assertOpen(o);
+    if (o.creator_id === me.employee_id) throw err('VALIDATION', 'You cannot express interest in your own offer.');
+    var existing = this.where('interests', function (x) {
+      return x.offer_id === o.id && String(x.round) === String(o.round) && x.employee_id === me.employee_id;
+    });
+    if (existing.length) return { interest: existing[0], duplicate: true };
+    var it = {
+      id: newId('in'), offer_id: o.id, round: o.round, employee_id: me.employee_id, employee_name: me.full_name,
+      created_at: iso(this.now), client_req_id: str(req.client_req_id)
+    };
+    this.s.insert('interests', it);
+    if (o.status === 'available') this.touch(o, { status: 'interest_received' });
+    this.log(o, 'interest', me, me.full_name + ' (ID ' + me.employee_id + ') expressed interest.');
+    this.notify(o.creator_id, o, 'interest', me.full_name + ' is interested in your ' + TYPE_LABEL[o.type] + ' offer for ' + offerShift(o) + '.');
+    return { interest: it };
+  };
+
+  Engine.prototype.submitProposal = function (req) {
+    var me = this.actor(req);
+    var o = this.offer(req.offer_id);
+    if (!usesProposals(o)) throw err('VALIDATION', 'Use "I\'m Interested" for giveaways.');
+    var dup = this.byReq('proposals', req.client_req_id);
+    if (dup) return { proposal: dup, duplicate: true };
+    this.assertOpen(o);
+    if (o.creator_id === me.employee_id) throw err('VALIDATION', 'You cannot respond to your own offer.');
+    var p = { shift_date: str(req.shift_date), start_time: str(req.start_time), end_time: '', period: str(req.period) };
+    if (!validDate(p.shift_date)) throw err('VALIDATION', 'Please enter a valid date for your shift.');
+    if (!validTime(p.start_time)) throw err('VALIDATION', 'Please enter a valid start time.');
+    if (p.period && !inArr(PERIODS_WEEKEND, p.period)) throw err('VALIDATION', 'Invalid shift period.');
+    if (shiftStartMs(p.shift_date, p.start_time) <= this.now) throw err('VALIDATION', 'Your shift has already started or passed.');
+    if (o.type === 'swap' && p.shift_date === o.shift_date && p.start_time === o.start_time) throw err('VALIDATION', 'That is the same shift as the one offered.');
+    if (o.type === 'pickup' && p.shift_date !== o.shift_date) throw err('VALIDATION', 'Your shift must be on ' + fmtDate(o.shift_date) + ', the day requested.');
+    if (shiftStartMs(p.shift_date, p.start_time) - EXPIRY_MS <= this.now) throw err('VALIDATION', 'Your shift starts in less than 4 hours, so it is too late to arrange.');
+    var same = this.where('proposals', function (x) {
+      return x.offer_id === o.id && String(x.round) === String(o.round) && x.employee_id === me.employee_id &&
+        x.shift_date === p.shift_date && x.start_time === p.start_time;
+    });
+    if (same.length) return { proposal: same[0], duplicate: true };
+    if (!req.force) {
+      var c = this.conflicts(me.employee_id, p.shift_date, p.start_time);
+      if (c.length) throw err('CONFLICT', 'This shift is already involved in another active negotiation.', { conflicts: c });
+    }
+    var pr = {
+      id: newId('pr'), offer_id: o.id, round: o.round, employee_id: me.employee_id, employee_name: me.full_name,
+      shift_date: p.shift_date, start_time: p.start_time, end_time: p.end_time, period: p.period,
+      is_match: isMatch(o, p) ? '1' : '0', created_at: iso(this.now), client_req_id: str(req.client_req_id)
+    };
+    this.s.insert('proposals', pr);
+    if (o.status === 'available') this.touch(o, { status: 'interest_received' });
+    if (o.type === 'swap') {
+      this.log(o, 'proposal', me, me.full_name + ' (ID ' + me.employee_id + ') proposed ' + proposalShift(pr) +
+        (pr.is_match === '1' ? ' (matches preference).' : ' (alternative offer).'));
+      this.notify(o.creator_id, o, 'proposal', me.full_name + ' proposed a swap for your shift on ' + offerShift(o) + ': ' + proposalShift(pr) + '.');
+    } else {
+      this.log(o, 'shift_offered', me, me.full_name + ' (ID ' + me.employee_id + ') offered their shift: ' + proposalShift(pr) + '.');
+      this.notify(o.creator_id, o, 'proposal', me.full_name + ' can give you a shift for your pick up request: ' + proposalShift(pr) + '.');
+    }
+    return { proposal: pr };
+  };
+
+  Engine.prototype.creatorOnly = function (me, o) {
+    if (o.creator_id !== me.employee_id) throw err('FORBIDDEN', 'Only the person who created this offer can do this.');
+  };
+
+  Engine.prototype.selectCandidate = function (req) {
+    var me = this.actor(req);
+    var o = this.offer(req.offer_id);
+    this.creatorOnly(me, o);
+    if (o.status === 'selected' && (o.selected_proposal_id ? o.selected_proposal_id === str(req.proposal_id)
+      : o.selected_employee_id === cleanId(req.employee_id))) {
+      return { offer: o, duplicate: true }; // same selection sent twice (double click / retry)
+    }
+    this.assertOpen(o);
+    var chosenId, chosenName, proposalId = '';
+    if (usesProposals(o)) {
+      var p = this.find('proposals', str(req.proposal_id));
+      if (!p || p.offer_id !== o.id || String(p.round) !== String(o.round)) throw err('VALIDATION', 'Please choose a valid option from the list.');
+      if (shiftStartMs(p.shift_date, p.start_time) - EXPIRY_MS <= this.now) throw err('VALIDATION', 'That shift starts in less than 4 hours, so it is too late to arrange.');
+      chosenId = p.employee_id; chosenName = p.employee_name; proposalId = p.id;
+    } else {
+      var target = cleanId(req.employee_id);
+      var it = this.where('interests', function (x) {
+        return x.offer_id === o.id && String(x.round) === String(o.round) && x.employee_id === target;
+      })[0];
+      if (!it) throw err('VALIDATION', 'Please choose an employee from the interested list.');
+      chosenId = it.employee_id; chosenName = it.employee_name;
+    }
+    var others = this.candidates(o).filter(function (c) { return c !== chosenId; });
+    var t = iso(this.now);
+    this.touch(o, {
+      status: 'selected', selected_employee_id: chosenId, selected_employee_name: chosenName,
+      selected_proposal_id: proposalId, selected_at: t, sms_generated_at: t
+    });
+    var detail = chosenName + ' (ID ' + chosenId + ') was selected';
+    if (proposalId) detail += (o.type === 'swap' ? ' with the proposed shift ' : ' to give their shift ') + proposalShift(this.find('proposals', proposalId));
+    this.log(o, 'selected', me, detail + '.');
+    this.log(o, 'sms_generated', me, 'SMS drafts generated for both employees. Awaiting supervisor approval.');
+    this.notify(chosenId, o, 'selected', me.full_name + ' selected you for their ' + TYPE_LABEL[o.type] + ' offer (' + offerShift(o) +
+      '). Open the offer to copy your SMS draft. This is not official until your supervisor approves.');
+    this.notify(me.employee_id, o, 'selected', 'You selected ' + chosenName + '. Your SMS draft is ready to copy and send to your supervisor.');
+    var self = this;
+    others.forEach(function (c) {
+      self.notify(c, o, 'status', o.creator_name + ' selected another employee for ' + TYPE_LABEL[o.type] + ' ' + offerShift(o) +
+        '. If it does not go ahead, the offer may become available again.');
+    });
+    return { offer: o };
+  };
+
+  Engine.prototype.markCompleted = function (req) {
+    var me = this.actor(req);
+    var o = this.offer(req.offer_id);
+    this.creatorOnly(me, o);
+    if (o.status === 'completed') return { offer: o, duplicate: true };
+    if (o.status !== 'selected') throw err('NOT_SELECTED', 'Only a selected arrangement can be marked as completed.');
+    this.touch(o, { status: 'completed', last_outcome: 'completed' });
+    this.log(o, 'completed', me, 'Marked as Completed by the creator (reported supervisor approval). Not verified by the company.');
+    this.notify(o.selected_employee_id, o, 'completed', o.creator_name + ' reported that the supervisor approved the arrangement for ' +
+      offerShift(o) + '. Always check your official roster.');
+    return { offer: o };
+  };
+
+  Engine.prototype.markNotCompleted = function (req) {
+    var me = this.actor(req);
+    var o = this.offer(req.offer_id);
+    this.creatorOnly(me, o);
+    if (o.status !== 'selected') throw err('NOT_SELECTED', 'Only a selected arrangement can be marked as not completed.');
+    var prevSel = o.selected_employee_id, prevName = o.selected_employee_name;
+    var prevCands = this.candidates(o);
+    var expired = new Date(o.expires_at).getTime() <= this.now;
+    this.log(o, 'not_completed', me, 'Marked as Not Completed by the creator. Previous selection: ' + prevName + ' (ID ' + prevSel + ').');
+    this.touch(o, {
+      status: expired ? 'expired' : 'available', round: String(int(o.round) + 1),
+      selected_employee_id: '', selected_employee_name: '', selected_proposal_id: '', selected_at: '', sms_generated_at: '',
+      last_outcome: 'not_completed'
+    });
+    if (expired) this.log(o, 'expired', null, 'Could not reopen because the offer passed its expiry time.');
+    else this.log(o, 'reopened', null, 'Offer returned to Available. Employees can express interest again.');
+    this.notify(prevSel, o, 'not_completed', o.creator_name + ' marked the arrangement for ' + offerShift(o) + ' as Not Completed.');
+    var self = this;
+    if (!expired) {
+      prevCands.filter(function (c) { return c !== prevSel; }).forEach(function (c) {
+        self.notify(c, o, 'reopened', 'An offer you responded to is available again: ' + TYPE_LABEL[o.type] + ', ' + offerShift(o) + '. You can express interest again.');
+      });
+    }
+    return { offer: o };
+  };
+
+  Engine.prototype.cancelOffer = function (req) {
+    var me = this.actor(req);
+    var o = this.offer(req.offer_id);
+    this.creatorOnly(me, o);
+    if (o.status === 'cancelled') return { offer: o, duplicate: true };
+    if (!inArr(ACTIVE, o.status)) throw err('NOT_OPEN', 'This offer can no longer be cancelled.');
+    var cands = this.candidates(o);
+    this.touch(o, { status: 'cancelled' });
+    this.log(o, 'cancelled', me, 'Offer withdrawn by the creator.');
+    var self = this;
+    cands.forEach(function (c) {
+      self.notify(c, o, 'cancelled', o.creator_name + ' cancelled their ' + TYPE_LABEL[o.type] + ' offer for ' + offerShift(o) + '.');
+    });
+    return { offer: o };
+  };
+
+  Engine.prototype.markRead = function (req) {
+    var me = this.actor(req);
+    var ids = req.ids || null, self = this, n = 0;
+    this.where('notifications', function (x) {
+      return x.employee_id === me.employee_id && x.read !== '1' && (!ids || ids.indexOf(x.id) !== -1);
+    }).forEach(function (x) { self.s.update('notifications', x.id, { read: '1' }); x.read = '1'; n++; });
+    return { updated: n };
+  };
+
+  var MUTATING = ['login', 'createOffer', 'expressInterest', 'submitProposal', 'selectCandidate',
+    'markCompleted', 'markNotCompleted', 'cancelOffer', 'markRead', 'sweep'];
+
+  /** Single entry point. Returns {ok:true, data} or {ok:false, code, error, extra} */
+  function handle(store, req, nowMs) {
+    var e = new Engine(store, nowMs);
+    try {
+      var action = req && req.action;
+      if (!action || typeof e[action] !== 'function' || ['find', 'where', 'log', 'notify', 'touch', 'candidates',
+        'actor', 'offer', 'byReq', 'assertOpen', 'creatorOnly', 'conflicts', 'needsSweep'].indexOf(action) !== -1) {
+        throw err('BAD_ACTION', 'Unknown action.');
+      }
+      if (action !== 'sweep' && action !== 'login') e.sweep();
+      var data = action === 'sweep' ? { expired: e.sweep() } : e[action](req);
+      return { ok: true, data: data };
+    } catch (ex) {
+      return { ok: false, code: ex.code || 'ERROR', error: ex.code ? ex.message : 'Something went wrong: ' + ex.message, extra: ex.extra || null };
+    }
+  }
+
+  return {
+    TABLES: TABLES, KEYS: KEYS, ACTIVE: ACTIVE, OPEN: OPEN, MUTATING: MUTATING,
+    TYPE_LABEL: TYPE_LABEL, STATUS_LABEL: STATUS_LABEL, PERIODS_WEEKDAY: PERIODS_WEEKDAY, PERIODS_WEEKEND: PERIODS_WEEKEND,
+    handle: handle, Engine: Engine, usesProposals: usesProposals, smsDrafts: smsDrafts, isMatch: isMatch, hasPreference: hasPreference,
+    preferenceText: preferenceText, periodsFor: periodsFor, isWeekend: isWeekend, validDate: validDate, validTime: validTime,
+    shiftStartMs: shiftStartMs, expiresAtIso: expiresAtIso, brisbaneDate: brisbaneDate, addDays: addDays, dayOfWeek: dayOfWeek,
+    fmtDate: fmtDate, fmtTime: fmtTime, fmtDateTime: fmtDateTime, fmtShift: fmtShift, offerShift: offerShift,
+    proposalShift: proposalShift, newId: newId, MONTHS: MONTHS, DAYS: DAYS
+  };
+})();
+
+</script>
+<script>
+(function () {
+'use strict';
+var DEMO = !API_URL;
+var POLL_MS = DEMO ? 4000 : 30000;
+var DISCLAIMER = 'Unofficial employee platform. This platform is not affiliated with or operated by The Star Entertainment Group. It is an informal tool for employee coordination only. All shift changes, giveaways and pickups are subject to supervisor approval. A shift arrangement is NOT official until your supervisor has explicitly approved your SMS request.';
+var SMS_REMINDER = 'Remember: This arrangement is not official until your supervisor has explicitly approved your SMS request.';
+var STATUS_HELP = {
+  available: 'Open. Employees can respond to this offer.',
+  interest_received: 'Open. Employees have responded and the creator can choose one person.',
+  selected: 'The creator chose someone. Both employees need to send their SMS. Nothing is official until the supervisor approves.',
+  completed: 'The creator reported that the supervisor approved this. SHIFTBOARD cannot verify it, so always check your official roster.',
+  expired: 'Closed automatically 4 hours before the shift started.',
+  cancelled: 'The creator withdrew this offer.'
+};
+
+/* ---------------- state ---------------- */
+var S = {
+  me: null, data: { offers: [], interests: [], proposals: [], notifications: [], history: [] },
+  loaded: false, view: 'dashboard', filter: 'all', mode: 'calendar', month: null,
+  myShift: { date: '', period: '' }, actTab: 'attention', online: true, syncing: false, discOpen: false
+};
+var modals = [];
+var busy = {};
+
+/* ---------------- utils ---------------- */
+function h(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function $(sel, root) { return (root || document).querySelector(sel); }
+var ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  swap: '<path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>',
+  giveaway: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+  pickup: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'
+};
+function ic(name, cls) { return '<svg class="i ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
+function now() { return Date.now(); }
+function todayStr() { return SB.brisbaneDate(now()); }
+function ago(isoStr) {
+  var d = (now() - new Date(isoStr).getTime()) / 1000;
+  if (d < 60) return 'just now';
+  if (d < 3600) return Math.floor(d / 60) + ' min ago';
+  if (d < 86400) return Math.floor(d / 3600) + 'h ago';
+  if (d < 604800) return Math.floor(d / 86400) + 'd ago';
+  return SB.fmtDateTime(isoStr);
+}
+function until(isoStr) {
+  var d = (new Date(isoStr).getTime() - now()) / 60000;
+  if (d <= 0) return 'closed';
+  if (d < 60) return 'in ' + Math.ceil(d) + ' min';
+  if (d < 1440) return 'in ' + Math.floor(d / 60) + 'h ' + Math.floor(d % 60) + 'm';
+  return 'in ' + Math.floor(d / 1440) + 'd ' + Math.floor((d % 1440) / 60) + 'h';
+}
+function initials(n) { return (n || '?').split(' ').filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase(); }
+function reqId() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+/* ---------------- backend ---------------- */
+var demoStore = null;
+function DemoStore() {
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem('shiftboard_demo_v1') || 'null'); } catch (e) {}
+  this.t = raw || {};
+  for (var k in SB.TABLES) if (!this.t[k]) this.t[k] = [];
+}
+DemoStore.prototype.all = function (t) { return this.t[t]; };
+DemoStore.prototype.insert = function (t, o) { var r = {}; SB.TABLES[t].forEach(function (c) { r[c] = o[c] == null ? '' : String(o[c]); }); this.t[t].push(r); };
+DemoStore.prototype.update = function (t, key, patch) {
+  var k = SB.KEYS[t] || 'id';
+  var r = this.t[t].filter(function (x) { return x[k] === key; })[0];
+  for (var p in patch) r[p] = patch[p] == null ? '' : String(patch[p]);
+};
+DemoStore.prototype.save = function () { try { localStorage.setItem('shiftboard_demo_v1', JSON.stringify(this.t)); } catch (e) {} };
+
+function api(action, payload) {
+  var req = Object.assign({ action: action, actor: S.me }, payload || {});
+  if (DEMO) {
+    return new Promise(function (res) {
+      setTimeout(function () {
+        demoStore = new DemoStore();
+        var r = SB.handle(demoStore, JSON.parse(JSON.stringify(req)), now());
+        demoStore.save();
+        res(JSON.parse(JSON.stringify(r)));
+      }, 220);
+    });
+  }
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 35000);
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify(req), redirect: 'follow', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { clearTimeout(timer); S.online = true; return j; })
+    .catch(function () {
+      clearTimeout(timer); S.online = false;
+      return { ok: false, code: 'NETWORK', error: 'Could not reach SHIFTBOARD. Check your connection and try again.' };
+    });
+}
+
+var syncTimer = null;
+function sync(quiet) {
+  if (!S.me || S.syncing) return Promise.resolve();
+  S.syncing = true; paintSync();
+  return api('sync').then(function (r) {
+    S.syncing = false;
+    if (r.ok) {
+      S.data = r.data; S.loaded = true; S.online = true;
+      render(); refreshModals();
+    } else if (r.code === 'NO_ACTOR') {
+      try { localStorage.removeItem('shiftboard_me'); } catch (e) {}
+      S.me = null; clearInterval(syncTimer); closeAll(); render(); toast('Please sign in again.', true);
+    } else if (!quiet) { toast(r.error, true); }
+    paintSync();
+  });
+}
+function startPolling() {
+  clearInterval(syncTimer);
+  syncTimer = setInterval(function () { if (!document.hidden) sync(true); }, POLL_MS);
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.me) sync(true); });
+
+/** Run an action once: prevents double clicks, shows spinner, handles errors. */
+function run(key, action, payload, btn) {
+  if (busy[key]) return Promise.resolve(null);
+  busy[key] = true;
+  var label = null;
+  if (btn) { btn.disabled = true; label = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>' + btn.textContent.trim(); }
+  return api(action, payload).then(function (r) {
+    busy[key] = false;
+    if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = label; }
+    return r;
+  });
+}
+
+/* ---------------- selectors ---------------- */
+function D() { return S.data; }
+function offerById(id) { return D().offers.filter(function (o) { return o.id === id; })[0]; }
+function isOpen(o) { return SB.OPEN.indexOf(o.status) !== -1 && new Date(o.expires_at).getTime() > now(); }
+function isActive(o) { return SB.ACTIVE.indexOf(o.status) !== -1; }
+function cands(o, round) {
+  var r = String(round == null ? o.round : round);
+  var t = SB.usesProposals(o) ? D().proposals : D().interests;
+  return t.filter(function (x) { return x.offer_id === o.id && String(x.round) === r; })
+    .sort(function (a, b) { return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0; });
+}
+function allMyResponses(o) {
+  var t = SB.usesProposals(o) ? D().proposals : D().interests;
+  return t.filter(function (x) { return x.offer_id === o.id && x.employee_id === S.me.employee_id; });
+}
+function proposalById(id) { return D().proposals.filter(function (p) { return p.id === id; })[0]; }
+function sortByShift(a, b) { var x = a.shift_date + a.start_time, y = b.shift_date + b.start_time; return x < y ? -1 : x > y ? 1 : 0; }
+function openOffers() { return D().offers.filter(isOpen).sort(sortByShift); }
+function unreadCount() { return D().notifications.filter(function (n) { return n.read !== '1'; }).length; }
+function mine(o) { return o.creator_id === S.me.employee_id; }
+
+function matchesMyShift(o) {
+  if (o.type !== 'swap') return false;
+  if (!SB.hasPreference(o)) return true;
+  var ms = S.myShift;
+  if (o.pref_date && o.pref_date !== ms.date) return false;
+  if (o.pref_period && ms.period && o.pref_period !== ms.period) return false;
+  return true;
+}
+function applyFilter(list) {
+  var f = S.filter;
+  return list.filter(function (o) {
+    if (f === 'all') return true;
+    if (f === 'giveaway' || f === 'pickup' || f === 'swap') return o.type === f;
+    if (o.type !== 'swap') return false;
+    if (!S.myShift.date) return true;
+    return f === 'exact' ? matchesMyShift(o) : !matchesMyShift(o);
+  });
+}
+
+function activity() {
+  var me = S.me.employee_id, offers = D().offers;
+  var A = { attention: [], mine: [], interested: [], swapsIn: [], swapsOut: [], completed: [], ended: [] };
+  offers.forEach(function (o) {
+    var isMine = o.creator_id === me;
+    var responded = allMyResponses(o);
+    var curr = cands(o);
+    var selectedMe = o.selected_employee_id === me;
+    if (isMine) {
+      if (isActive(o) && (isOpen(o) || o.status === 'selected')) A.mine.push(o);
+      if (isOpen(o) && curr.length) A.attention.push({ o: o, why: 'Choose from ' + respLabel(o, curr.length) });
+      if (o.status === 'selected') A.attention.push({ o: o, why: 'Waiting on supervisor. Update the result when you hear back' });
+      if (o.type === 'swap' && isOpen(o) && curr.length) A.swapsIn.push(o);
+      if (o.status === 'completed') A.completed.push(o);
+      if (o.status === 'expired' || o.status === 'cancelled' || (SB.OPEN.indexOf(o.status) !== -1 && !isOpen(o))) A.ended.push(o);
+    } else {
+      if (selectedMe && o.status === 'selected') A.attention.push({ o: o, why: 'You were selected. Send your SMS to your supervisor' });
+      if (selectedMe && o.status === 'completed') A.completed.push(o);
+      if (responded.length) {
+        var currMine = curr.some(function (c) { return c.employee_id === me; });
+        if ((isOpen(o) && currMine) || (o.status === 'selected' && (currMine || selectedMe))) {
+          if (o.type === 'swap') A.swapsOut.push(o); else A.interested.push(o);
+        } else if (!(o.status === 'completed' && selectedMe) && !(o.status === 'selected' && selectedMe)) {
+          A.ended.push(o);
+        }
+      }
+    }
+  });
+  A.attention.sort(function (a, b) { return sortByShift(a.o, b.o); });
+  ['mine', 'interested', 'swapsIn', 'swapsOut'].forEach(function (k) { A[k].sort(sortByShift); });
+  ['completed', 'ended'].forEach(function (k) { A[k].sort(function (a, b) { return a.updated_at < b.updated_at ? 1 : -1; }); });
+  return A;
+}
+
+/* ---------------- toasts ---------------- */
+function toast(msg, isErr) {
+  var el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.innerHTML = ic(isErr ? 'alert' : 'check', 'sm') + '<span>' + h(msg) + '</span>';
+  $('#toasts').appendChild(el);
+  setTimeout(function () { el.remove(); }, isErr ? 6000 : 3200);
+}
+function paintSync() {
+  var d = $('#syncdot');
+  if (d) {
+    d.className = 'syncdot' + (S.syncing ? ' busy' : !S.online ? ' off' : '');
+    d.title = S.syncing ? 'Updating…' : !S.online ? 'Offline. Retrying automatically' : 'Up to date';
+  }
+}
+
+/* ---------------- rendering ---------------- */
+function render() {
+  var app = $('#app');
+  if (!S.me) { app.innerHTML = loginView(); return; }
+  var unread = unreadCount();
+  var nav = [
+    ['dashboard', 'home', 'Dashboard'], ['calendar', 'calendar', 'Calendar'], ['offers', 'list', 'Offers'],
+    ['activity', 'activity', 'My Activity'], ['notifications', 'bell', 'Notifications']
+  ];
+  var scrollY = window.scrollY;
+  app.innerHTML =
+    '<div class="shell">' +
+      '<aside class="side">' +
+        '<div class="word">SHIFTBOARD<small>Harvest team shift board</small></div>' +
+        '<nav aria-label="Main">' + nav.map(function (n) {
+          return '<button data-act="nav" data-view="' + n[0] + '"' + (S.view === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[1]) + n[2] +
+            (n[0] === 'notifications' && unread ? '<span class="count">' + unread + '</span>' : '') + '</button>';
+        }).join('') + '</nav>' +
+        '<button class="new" data-act="create">' + ic('plus') + 'New offer</button>' +
+        '<div class="me"><span class="avatar">' + h(initials(S.me.full_name)) + '</span><div><b>' + h(S.me.full_name) + '</b><span class="muted">ID ' + h(S.me.employee_id) + '</span></div>' +
+        '<button class="iconbtn" data-act="logout" title="Switch employee" aria-label="Switch employee">' + ic('logout') + '</button></div>' +
+      '</aside>' +
+      '<div class="main">' +
+        '<header class="top"><div class="top-row">' +
+          '<div class="word">SHIFTBOARD</div><span class="sp"></span>' +
+          '<span id="syncdot" class="syncdot"></span>' +
+          '<button class="iconbtn" data-act="nav" data-view="notifications" aria-label="Notifications, ' + unread + ' unread">' + ic('bell') + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
+          '<button class="avatar" data-act="logout" aria-label="Signed in as ' + h(S.me.full_name) + '. Switch employee">' + h(initials(S.me.full_name)) + '</button>' +
+        '</div>' +
+        '<div class="disc"><div class="disc-in">' + ic('info', 'sm') + '<div style="flex:1">' +
+          (S.discOpen ? '<span>' + h(DISCLAIMER) + '</span>'
+            : '<span><b>Unofficial.</b> Not affiliated with The Star Entertainment Group. Nothing is official until your supervisor approves your SMS request.</span>') +
+          '</div><button data-act="disc">' + (S.discOpen ? 'Show less' : 'Read full') + '</button></div></div>' +
+        (DEMO ? '<div class="demo">Demo mode: data is saved only in this browser. Add your Apps Script URL to go live.</div>' : '') +
+        '</header>' +
+        '<main class="content" id="content">' + viewHTML() + '</main>' +
+      '</div>' +
+      '<nav class="tabbar" aria-label="Main">' + nav.map(function (n) {
+        return '<button data-act="nav" data-view="' + n[0] + '"' + (S.view === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[1]) +
+          (n[0] === 'notifications' && unread ? '<span class="badge">' + unread + '</span>' : '') + '<span>' + (n[0] === 'activity' ? 'Activity' : n[2]) + '</span></button>';
+      }).join('') + '</nav>' +
+      '<button class="fab" data-act="create">' + ic('plus') + 'New offer</button>' +
+    '</div>';
+  window.scrollTo(0, scrollY);
+  paintSync();
+}
+
+function viewHTML() {
+  if (!S.loaded) return '<div class="page-head"><div><h1>Loading…</h1><p class="sub">Getting the latest offers.</p></div></div><div class="dockets"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+  switch (S.view) {
+    case 'calendar': return calendarView();
+    case 'offers': return offersView();
+    case 'activity': return activityView();
+    case 'notifications': return notificationsView();
+    default: return dashboardView();
+  }
+}
+
+/* ----- login ----- */
+function loginView() {
+  return '<div class="login">' +
+    '<div class="login-top"><div class="word">SHIFTBOARD<small style="font-size:14px">Harvest team shift board</small></div></div>' +
+    '<div class="login-card"><div class="in">' +
+      '<h1>Welcome to SHIFTBOARD</h1><p class="sub" style="margin-bottom:22px">Enter your employee details to access the shift coordination board.</p>' +
+      '<form id="loginForm" novalidate>' +
+        '<div class="field"><label for="lname">Full Name</label><input class="input" id="lname" autocomplete="name" required maxlength="60" value="' + h(S._ln || '') + '"></div>' +
+        '<div class="field"><label for="lid">Employee ID</label><input class="input" id="lid" autocomplete="off" required maxlength="30" value="' + h(S._li || '') + '"></div>' +
+        '<div id="loginMsg"></div>' +
+        '<button class="btn primary block" type="submit" id="loginBtn">Continue</button>' +
+      '</form>' +
+      '<div class="notice" style="margin-top:22px">' + ic('info', 'sm') + '<p>' + h(DISCLAIMER) + '</p></div>' +
+      '<p class="muted" style="font-size:12.5px;margin-top:14px">Your name and Employee ID identify you on the board. There is no password, so only use your own details.</p>' +
+      (DEMO ? '<div class="notice info" style="margin-top:14px">' + ic('info', 'sm') + '<div><p><b>Demo mode.</b> Data stays in this browser. Sign in as different employees to test the full flow.</p><p><button class="link" type="button" data-act="resetDemo">Reset demo data</button></p></div></div>' : '') +
+    '</div></div></div>';
+}
+
+/* ----- docket ----- */
+function docket(o, opts) {
+  opts = opts || {};
+  var open = isOpen(o);
+  var st = open ? o.status : (SB.OPEN.indexOf(o.status) !== -1 ? 'expired' : o.status);
+  var c = cands(o).length;
+  var meta = [];
+  if (opts.showCreator !== false) meta.push('<span>' + ic('user', 'sm') + (mine(o) ? 'You' : h(o.creator_name)) + '</span>');
+  if (open) meta.push('<span>' + ic('clock', 'sm') + 'Closes ' + until(o.expires_at) + '</span>');
+  if (open && c) meta.push('<span>' + (o.type === 'giveaway' ? c + ' interested' : respLabel(o, c)) + '</span>');
+  if (opts.note) meta.push('<span>' + h(opts.note) + '</span>');
+  return '<button class="docket ' + o.type + (open || o.status === 'selected' ? '' : ' closed') + '" data-act="open" data-id="' + h(o.id) + '">' +
+    '<div class="row"><span class="type ' + o.type + '">' + ic(o.type, 'sm') + SB.TYPE_LABEL[o.type] + '</span>' +
+      (st !== 'available' ? '<span class="status ' + st + '">' + h(SB.STATUS_LABEL[st]) + '</span>' : (mine(o) ? '<span class="tag">Yours</span>' : '')) + '</div>' +
+    (o.type === 'pickup' ? '<div class="want" style="margin-top:8px">Wants to pick up</div>' : '') +
+    '<div class="time"' + (o.type === 'pickup' ? ' style="margin-top:0"' : '') + '>' + timeRange(o) + '</div>' +
+    '<div class="date">' + SB.fmtDate(o.shift_date, true) + (o.period ? ', ' + h(o.period) : '') + '</div>' +
+    (o.type === 'swap' ? '<div class="want">Would like: <b>' + h(SB.preferenceText(o)) + '</b></div>' : '') +
+    '<div class="meta">' + meta.join('') + '</div>' +
+  '</button>';
+}
+function emptyState(title, text, cta) {
+  return '<div class="empty panel"><h3>' + h(title) + '</h3><p>' + h(text) + '</p>' + (cta || '') + '</div>';
+}
+
+/* ----- dashboard ----- */
+function dashboardView() {
+  var me = S.me.employee_id;
+  var avail = openOffers().filter(function (o) { return !mine(o); });
+  var A = activity();
+  var newInt = 0;
+  D().offers.forEach(function (o) { if (mine(o) && isOpen(o)) newInt += cands(o).length; });
+  var nego = D().offers.filter(function (o) { return o.status === 'selected' && (mine(o) || o.selected_employee_id === me); });
+  var upcoming = D().offers.filter(function (o) {
+    return (mine(o) && (isOpen(o) || o.status === 'selected')) || (o.selected_employee_id === me && o.status === 'selected');
+  }).sort(sortByShift);
+  var myOfferIds = {};
+  D().offers.forEach(function (o) { if (mine(o) || o.selected_employee_id === me) myOfferIds[o.id] = 1; });
+  D().interests.concat(D().proposals).forEach(function (x) { if (x.employee_id === me) myOfferIds[x.offer_id] = 1; });
+  var recent = D().history.filter(function (x) { return myOfferIds[x.offer_id]; })
+    .sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; }).slice(0, 6);
+  var hello = new Date(now() + 36e6).getUTCHours();
+  hello = hello < 12 ? 'Good morning' : hello < 18 ? 'Good afternoon' : 'Good evening';
+
+  return '<div class="page-head"><div><h1>' + hello + ', ' + h(S.me.full_name.split(' ')[0]) + '</h1><p class="sub">' + SB.fmtDate(todayStr(), true) + '. Always check your official roster.</p></div></div>' +
+    '<div class="notice firm" style="margin-bottom:16px">' + ic('info', 'sm') + '<p>' + h(DISCLAIMER) + '</p></div>' +
+    '<div class="stats">' +
+      stat(avail.length, 'Available offers', 'offers') +
+      stat(newInt, 'Interests on your offers', 'activity', 'attention') +
+      stat(nego.length, 'Awaiting supervisor approval', 'activity', 'attention') +
+      stat(upcoming.length, 'Upcoming shifts in offers', 'activity', 'mine') +
+    '</div>' +
+    '<div class="grid2">' +
+      '<div>' +
+        '<div class="section"><div class="section-head"><h2>Needs your attention</h2>' + (A.attention.length > 3 ? '<button class="link" data-act="nav" data-view="activity">See all</button>' : '') + '</div>' +
+        (A.attention.length ? '<div class="panel list">' + A.attention.slice(0, 4).map(function (x) { return liOffer(x.o, x.why); }).join('') + '</div>'
+          : emptyState('You are all caught up', 'Nothing needs your action right now.')) + '</div>' +
+        '<div class="section"><div class="section-head"><h2>Latest available offers</h2><button class="link" data-act="nav" data-view="offers">Browse all</button></div>' +
+        (avail.length ? '<div class="dockets">' + avail.slice(0, 4).map(function (o) { return docket(o); }).join('') + '</div>'
+          : emptyState('No offers from others right now', 'When a teammate posts a shift, it will appear here.', '<button class="btn primary" data-act="create">' + ic('plus') + 'Post a shift</button>')) + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="section"><div class="section-head"><h2>Upcoming shifts in your offers</h2></div>' +
+        (upcoming.length ? '<div class="panel list">' + upcoming.slice(0, 5).map(function (o) { return liOffer(o, SB.STATUS_LABEL[o.status]); }).join('') + '</div>'
+          : emptyState('No shifts in play', 'Shifts you post or get selected for will show here.')) + '</div>' +
+        '<div class="section"><div class="section-head"><h2>Recent activity</h2></div>' +
+        (recent.length ? '<div class="panel list">' + recent.map(liHistory).join('') + '</div>'
+          : emptyState('No activity yet', 'Your posts, interests and updates will show here.')) + '</div>' +
+      '</div>' +
+    '</div>';
+}
+function stat(n, label, view, tab) {
+  return '<button class="stat" data-act="nav" data-view="' + view + '"' + (tab ? ' data-tab="' + tab + '"' : '') + '><div class="n">' + n + '</div><div class="l">' + h(label) + '</div></button>';
+}
+function liOffer(o, why) {
+  return '<button class="li" data-act="open" data-id="' + h(o.id) + '"><span class="dot ' + o.type + '"></span><span class="body"><span class="t">' +
+    SB.TYPE_LABEL[o.type] + ', ' + SB.offerShift(o) + '</span><br><span class="s">' + h(why) + '</span></span>' + ic('right', 'sm') + '</button>';
+}
+var ACTION_TEXT = {
+  created: 'posted an offer', interest: 'expressed interest', proposal: 'proposed a swap', shift_offered: 'offered a shift', selected: 'selected an employee',
+  sms_generated: 'SMS drafts generated', completed: 'marked as Completed', not_completed: 'marked as Not Completed',
+  reopened: 'offer available again', cancelled: 'cancelled the offer', expired: 'offer expired'
+};
+function liHistory(x) {
+  var o = offerById(x.offer_id);
+  var who = x.actor_id === S.me.employee_id ? 'You' : x.actor_id === 'system' ? '' : x.actor_name;
+  var t = (who ? who + ' ' : '') + ACTION_TEXT[x.action];
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return '<button class="li" data-act="open" data-id="' + h(x.offer_id) + '"><span class="dot ' + (o ? o.type : '') + '"></span><span class="body"><span class="t">' + h(t) + '</span><br><span class="s">' +
+    (o ? SB.TYPE_LABEL[o.type] + ', ' + SB.offerShift(o) + ', ' : '') + ago(x.created_at) + '</span></span></button>';
+}
+
+/* ----- filters ----- */
+function filterBar() {
+  var open = openOffers();
+  var defs = [['all', 'All Offers'], ['giveaway', 'Giveaway'], ['pickup', 'Pick Up'], ['swap', 'Swap'], ['exact', 'Preferred / Exact Matches'], ['alt', 'Alternative Offers']];
+  var saved = S.filter;
+  var html = '<div class="chips" role="group" aria-label="Filter offers">' + defs.map(function (d) {
+    S.filter = d[0];
+    var n = applyFilter(open).length;
+    return '<button class="chip" data-act="filter" data-f="' + d[0] + '" aria-pressed="' + (saved === d[0]) + '">' + d[1] + ' <span class="n">' + n + '</span></button>';
+  }).join('') + '</div>';
+  S.filter = saved;
+  if (saved === 'exact' || saved === 'alt') {
+    var per = S.myShift.date ? SB.periodsFor(S.myShift.date) : SB.PERIODS_WEEKEND;
+    html += '<div class="panel" style="margin-top:10px"><div class="flabel">Which shift could you offer in a swap?</div>' +
+      '<p class="muted" style="font-size:13px;margin:2px 0 0">We compare it with what each swap creator would like. Alternative offers are still welcome.</p>' +
+      '<div class="myshift"><input type="date" class="input" style="max-width:190px" id="msDate" value="' + h(S.myShift.date) + '" aria-label="Your shift date">' +
+      '<div class="opt">' + per.map(function (p) {
+        return '<button data-act="msPeriod" data-p="' + p + '" aria-pressed="' + (S.myShift.period === p) + '">' + p + '</button>';
+      }).join('') + '</div></div>' +
+      (!S.myShift.date ? '<p class="muted" style="font-size:13px;margin:8px 0 0">Showing all swaps until you pick a date.</p>' : '') + '</div>';
+  }
+  return html;
+}
+
+/* ----- calendar ----- */
+function calendarView() {
+  if (!S.month) { var t = todayStr(); S.month = { y: +t.slice(0, 4), m: +t.slice(5, 7) - 1 }; }
+  return '<div class="page-head"><div><h1>Shift Calendar</h1><p class="sub">Open offers by shift date. Tap a day to see them.</p></div>' +
+    '<div class="seg" role="group" aria-label="View"><button data-act="mode" data-m="calendar" aria-pressed="' + (S.mode === 'calendar') + '">' + ic('calendar', 'sm') + 'Calendar</button>' +
+    '<button data-act="mode" data-m="list" aria-pressed="' + (S.mode === 'list') + '">' + ic('list', 'sm') + 'List</button></div></div>' +
+    filterBar() + '<div style="margin-top:14px">' + (S.mode === 'list' ? offerList() : calendarGrid()) + '</div>';
+}
+function calendarGrid() {
+  var y = S.month.y, m = S.month.m;
+  var first = new Date(Date.UTC(y, m, 1));
+  var lead = (first.getUTCDay() + 6) % 7; // Monday first
+  var start = new Date(Date.UTC(y, m, 1 - lead));
+  var today = todayStr();
+  var byDate = {};
+  applyFilter(openOffers()).forEach(function (o) {
+    var d = byDate[o.shift_date] || (byDate[o.shift_date] = { g: 0, b: 0, o: 0 });
+    if (o.type === 'swap') d.o++; else if (o.type === 'pickup') d.b++; else d.g++;
+  });
+  var weeks = Math.ceil((lead + new Date(Date.UTC(y, m + 1, 0)).getUTCDate()) / 7);
+  var cells = '';
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (w) { cells += '<div class="wd">' + w + '</div>'; });
+  for (var i = 0; i < weeks * 7; i++) {
+    var d = new Date(start.getTime() + i * 864e5).toISOString().slice(0, 10);
+    var c = byDate[d];
+    var cls = 'day' + (+d.slice(5, 7) - 1 !== m ? ' other' : '') + (d < today ? ' past' : '') + (d === today ? ' today' : '') + (c ? ' has' : '');
+    var label = SB.fmtDate(d, true) + (c ? ', ' + [c.g ? c.g + ' giveaway' : '', c.b ? c.b + ' pick up' : '', c.o ? c.o + ' swap' : ''].filter(Boolean).join(', ') : ', no offers');
+    cells += '<button class="' + cls + '" data-act="day" data-d="' + d + '" aria-label="' + h(label) + '"><span class="dn">' + (+d.slice(8)) + '</span>' +
+      (c ? '<span class="cnts">' + (c.g ? '<span class="cnt g">' + c.g + '</span>' : '') + (c.b ? '<span class="cnt b">' + c.b + '</span>' : '') + (c.o ? '<span class="cnt o">' + c.o + '</span>' : '') + '</span>' : '') + '</button>';
+  }
+  return '<div class="panel"><div class="cal-head"><button class="iconbtn" data-act="month" data-dir="-1" aria-label="Previous month">' + ic('left') + '</button>' +
+    '<h2>' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m] + ' ' + y + '</h2>' +
+    '<button class="iconbtn" data-act="month" data-dir="1" aria-label="Next month">' + ic('right') + '</button></div>' +
+    '<div class="cal">' + cells + '</div>' +
+    '<div class="legend"><span><i style="background:var(--green)"></i>Giveaway</span><span><i style="background:var(--blue)"></i>Pick Up</span><span><i style="background:var(--orange)"></i>Swap</span><span><i style="border:2px solid var(--brand)"></i>Today</span></div></div>';
+}
+function offerList() {
+  var list = applyFilter(openOffers());
+  if (!list.length) return emptyState('No open offers match', S.filter === 'all' ? 'Be the first to post a shift.' : 'Try another filter.',
+    '<button class="btn primary" data-act="create">' + ic('plus') + 'New offer</button>');
+  var groups = {}, order = [];
+  list.forEach(function (o) { if (!groups[o.shift_date]) { groups[o.shift_date] = []; order.push(o.shift_date); } groups[o.shift_date].push(o); });
+  return order.map(function (d) {
+    return '<div class="section" style="margin-top:18px"><div class="section-head"><h2>' + SB.fmtDate(d, true) + '</h2><span class="muted">' + plural(groups[d].length, 'offer') + '</span></div>' +
+      '<div class="dockets">' + groups[d].map(function (o) { return docket(o, { note: S.filter !== 'all' && o.type === 'swap' && S.myShift.date ? (matchesMyShift(o) ? 'Matches your shift' : 'Alternative') : '' }); }).join('') + '</div></div>';
+  }).join('');
+}
+function offersView() {
+  return '<div class="page-head"><div><h1>Available Offers</h1><p class="sub">Everything still open, soonest shift first.</p></div>' +
+    '<button class="btn primary sm" data-act="create">' + ic('plus', 'sm') + 'New offer</button></div>' + filterBar() + '<div style="margin-top:4px">' + offerList() + '</div>';
+}
+
+/* ----- activity ----- */
+function activityView() {
+  var A = activity();
+  var tabs = [['attention', 'Needs attention'], ['mine', 'My offers'], ['interested', 'Interested in'], ['swapsIn', 'Swaps received'],
+    ['swapsOut', 'Swaps proposed'], ['completed', 'Completed'], ['ended', 'Expired and unsuccessful']];
+  var cur = S.actTab;
+  var items = A[cur];
+  var body;
+  if (!items.length) {
+    var e = {
+      attention: ['Nothing waiting on you', 'You will see offers here when you need to choose someone, send an SMS or report a result.'],
+      mine: ['You have no active offers', 'Post a giveaway, pick up or swap to get started.'],
+      interested: ['No interests yet', 'Tap "I\'m Interested" on a giveaway or pick up to join the list.'],
+      swapsIn: ['No swap proposals yet', 'Proposals on your swap offers will show here.'],
+      swapsOut: ['No swap proposals sent', 'Open a swap offer and propose one of your shifts.'],
+      completed: ['No completed arrangements', 'Arrangements reported as approved will be kept here.'],
+      ended: ['Nothing here', 'Expired, cancelled and unsuccessful offers are kept here for reference.']
+    }[cur];
+    body = emptyState(e[0], e[1], cur === 'mine' ? '<button class="btn primary" data-act="create">' + ic('plus') + 'New offer</button>' : '');
+  } else if (cur === 'attention') {
+    body = '<div class="panel list">' + items.map(function (x) { return liOffer(x.o, x.why); }).join('') + '</div>';
+  } else {
+    body = '<div class="dockets">' + items.map(function (o) { return docket(o, { note: activityNote(o, cur) }); }).join('') + '</div>';
+  }
+  return '<div class="page-head"><div><h1>My Activity</h1><p class="sub">' + h(S.me.full_name) + ', ID ' + h(S.me.employee_id) + '</p></div></div>' +
+    '<div class="chips" role="tablist">' + tabs.map(function (t) {
+      return '<button class="chip" role="tab" data-act="tab" data-tab="' + t[0] + '" aria-pressed="' + (cur === t[0]) + '" aria-selected="' + (cur === t[0]) + '">' + t[1] + ' <span class="n">' + A[t[0]].length + '</span></button>';
+    }).join('') + '</div><div style="margin-top:14px">' + body + '</div>';
+}
+function activityNote(o, tab) {
+  var me = S.me.employee_id;
+  if (tab === 'interested' || tab === 'swapsOut') {
+    if (o.status === 'selected') return o.selected_employee_id === me ? 'You were selected' : 'Someone else was selected';
+    var c = cands(o), pos = -1;
+    c.forEach(function (x, i) { if (pos < 0 && x.employee_id === me) pos = i; });
+    return pos >= 0 ? (tab === 'interested' && o.type === 'giveaway' ? 'You are #' + (pos + 1) + ' on the list' : (o.type === 'pickup' ? 'You offered your shift. ' : '') + 'Waiting for ' + o.creator_name) : '';
+  }
+  if (tab === 'swapsIn') return plural(cands(o).length, 'proposal');
+  if (tab === 'ended' && !mine(o)) {
+    if (o.status === 'completed' || o.status === 'selected') return 'Someone else was selected';
+    if (o.status === 'available' || o.status === 'interest_received') return 'Previous round did not go ahead';
+  }
+  if (tab === 'completed') return 'Reported by ' + (mine(o) ? 'you' : o.creator_name);
+  return '';
+}
+
+/* ----- notifications ----- */
+function notificationsView() {
+  var list = D().notifications.slice().sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; });
+  var unread = unreadCount();
+  return '<div class="page-head"><div><h1>Notifications</h1><p class="sub">' + (unread ? plural(unread, 'unread notification') : 'You are up to date') + '</p></div>' +
+    (unread ? '<button class="btn ghost sm" data-act="readAll">' + ic('check', 'sm') + 'Mark all as read</button>' : '') + '</div>' +
+    (list.length ? list.map(function (n) {
+      return '<button class="note ' + (n.read === '1' ? 'read' : 'unread') + '" data-act="note" data-id="' + h(n.id) + '" data-offer="' + h(n.offer_id) + '"><span class="nd"></span><span><p>' + h(n.message) + '</p><div class="when">' + ago(n.created_at) + (n.read === '1' ? '' : ', unread') + '</div></span></button>';
+    }).join('') : emptyState('No notifications yet', 'You will be notified here when someone responds to your offers or selects you.'));
+}
+
+/* ---------------- modals ---------------- */
+function openModal(m) {
+  modals.push(m);
+  paintModals();
+}
+function closeModal() {
+  modals.pop();
+  paintModals();
+}
+function closeAll() { modals = []; paintModals(); }
+function paintModals() {
+  var root = $('#modals');
+  if (!modals.length) { root.innerHTML = ''; document.body.style.overflow = ''; return; }
+  document.body.style.overflow = 'hidden';
+  var m = modals[modals.length - 1];
+  root.innerHTML = '<div class="scrim" data-act="scrim"><div class="sheet ' + (m.small ? 'small' : '') + '" role="dialog" aria-modal="true" aria-labelledby="mtitle">' +
+    '<div class="sheet-head"><h2 id="mtitle">' + h(m.title()) + '</h2><button class="iconbtn" data-act="close" aria-label="Close">' + ic('x') + '</button></div>' +
+    m.body() + '</div></div>';
+  if (m.mount) m.mount($('.sheet', root));
+  var f = $('[autofocus]', root) || $('.sheet-head .iconbtn', root);
+  if (f && !root.contains(document.activeElement)) f.focus();
+}
+/** Re-render the open offer sheet after a sync, unless the user is typing in it */
+function refreshModals() {
+  if (!modals.length) return;
+  var m = modals[modals.length - 1];
+  if (!m.live) return;
+  var a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $('#modals').contains(a)) return;
+  var sc = $('.sheet', $('#modals'));
+  var top = sc ? sc.scrollTop : 0;
+  paintModals();
+  sc = $('.sheet', $('#modals'));
+  if (sc) sc.scrollTop = top;
+}
+
+function confirmModal(opts) {
+  openModal({
+    small: true,
+    title: function () { return opts.title; },
+    body: function () {
+      return '<div class="sheet-body">' + opts.html + '</div><div class="sheet-foot"><button class="btn ghost" data-act="close">' + h(opts.cancel || 'Go Back') + '</button>' +
+        '<button class="btn ' + (opts.danger ? 'danger' : 'primary') + '" id="cfm" autofocus>' + h(opts.confirm) + '</button></div>';
+    },
+    mount: function (el) {
+      $('#cfm', el).addEventListener('click', function () { opts.onConfirm(this); });
+    }
+  });
+}
+
+/* ----- offer detail ----- */
+function offerModal(id) {
+  openModal({
+    live: true, offerId: id,
+    title: function () { var o = offerById(id); return o ? SB.TYPE_LABEL[o.type] + ' offer' : 'Offer'; },
+    body: function () { return offerBody(id); }
+  });
+}
+function offerBody(id) {
+  var o = offerById(id);
+  if (!o) return '<div class="sheet-body">' + emptyState('Offer not found', 'It may be older than 45 days.') + '</div>';
+  var me = S.me.employee_id, own = mine(o), open = isOpen(o);
+  var st = open || o.status === 'selected' ? o.status : (SB.OPEN.indexOf(o.status) !== -1 ? 'expired' : o.status);
+  var curr = cands(o);
+  var html = '<div class="sheet-body">';
+  html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="type ' + o.type + '">' + ic(o.type, 'sm') + SB.TYPE_LABEL[o.type] + '</span>' +
+    '<span class="status ' + st + '">' + h(SB.STATUS_LABEL[st]) + '</span>' + (o.last_outcome === 'not_completed' && open ? '<span class="status not_completed">Reopened after Not Completed</span>' : '') + '</div>';
+  html += (o.type === 'pickup' ? '<p style="margin:12px 0 0;font-weight:600">' + (own ? 'You want' : h(o.creator_name) + ' wants') + ' to pick up a shift</p>' : '') +
+    '<div class="bigtime" style="margin-top:' + (o.type === 'pickup' ? '2' : '12') + 'px">' + timeRange(o) + '</div>' +
+    '<div style="font-weight:600;font-size:16px;color:var(--ink-2)">' + SB.fmtDate(o.shift_date, true) + (o.period ? ', ' + h(o.period) + ' shift' : '') + '</div>';
+  html += '<p class="muted" style="font-size:13.5px;margin:8px 0 0">' + h(STATUS_HELP[st] || '') + '</p>';
+  html += '<dl class="kv"><dt>Posted by</dt><dd>' + (own ? 'You' : h(o.creator_name)) + ' (ID ' + h(o.creator_id) + ')</dd>' +
+    '<dt>Posted</dt><dd>' + ago(o.created_at) + '</dd>' +
+    '<dt>' + (open ? 'Closes' : 'Closed') + '</dt><dd>' + SB.fmtDateTime(o.expires_at) + (open ? ' (' + until(o.expires_at) + ')' : '') + '</dd>' +
+    (o.type === 'swap' ? '<dt>Would like</dt><dd>' + h(SB.preferenceText(o)) + '</dd>' : '') +
+    '</dl>';
+
+  // ---- selected arrangement
+  if (o.status === 'selected' || o.status === 'completed') {
+    var p = o.selected_proposal_id ? proposalById(o.selected_proposal_id) : null;
+    html += '<div class="panel" style="margin-bottom:14px"><div class="flabel" style="margin-bottom:8px">' + (o.status === 'completed' ? 'Arrangement reported as approved' : 'Selected arrangement') + '</div>' + arrangement(o, p) + '</div>';
+    if (o.status === 'selected' && (own || o.selected_employee_id === me)) {
+      html += '<button class="btn primary block" data-act="sms" data-id="' + h(o.id) + '">' + ic('copy') + 'View SMS drafts</button>';
+      if (own) {
+        html += '<div class="notice" style="margin:14px 0">' + ic('alert', 'sm') + '<p>Only mark this as Completed after your supervisor has explicitly approved the SMS requests. SHIFTBOARD cannot check this with the company.</p></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn green" data-act="complete" data-id="' + h(o.id) + '">' + ic('check', 'sm') + 'Mark Completed</button>' +
+          '<button class="btn ghost" data-act="notComplete" data-id="' + h(o.id) + '">Mark Not Completed</button></div>';
+      } else {
+        html += '<div class="notice" style="margin-top:14px">' + ic('alert', 'sm') + '<p>' + h(SMS_REMINDER) + '</p></div>';
+      }
+    } else if (o.status === 'completed') {
+      html += '<div class="notice">' + ic('info', 'sm') + '<p>Completed is a report from ' + (own ? 'you' : h(o.creator_name)) + ', not a change made by the company. SHIFTBOARD does not change your official roster. Always check your official roster.</p></div>';
+    }
+  }
+
+  // ---- responses
+  if (open) {
+    if (own) {
+      html += candidatesBlock(o, curr);
+    } else if (o.type === 'giveaway') {
+      var pos = -1; curr.forEach(function (x, i) { if (pos < 0 && x.employee_id === me) pos = i; });
+      if (pos >= 0) {
+        html += '<div class="notice info">' + ic('check', 'sm') + '<div><p><b>You are #' + (pos + 1) + ' on the interested list.</b></p><p>' + h(o.creator_name) + ' chooses who gets the shift. You will be notified if you are selected.</p></div></div>';
+      } else {
+        html += '<div class="notice" style="margin-bottom:12px">' + ic('info', 'sm') + '<p>Expressing interest does not change your roster. If you are selected, you both still need supervisor approval by SMS.</p></div>' +
+          '<button class="btn green block" data-act="interest" data-id="' + h(o.id) + '">I\'m Interested</button>';
+      }
+      html += '<p class="muted" style="font-size:13px;margin-top:10px">' + plural(curr.length, 'person') + ' interested so far.</p>';
+    } else {
+      var isPk = o.type === 'pickup';
+      var minePs = curr.filter(function (x) { return x.employee_id === me; });
+      if (minePs.length) {
+        html += '<div class="flabel" style="margin:4px 0 8px">' + (isPk ? 'Shifts you offered' : 'Your proposals') + '</div><div class="cands">' + minePs.map(function (p) {
+          return '<div class="cand"><div class="body"><div class="nm">' + h(SB.proposalShift(p)) + '</div><div class="s">Sent ' + ago(p.created_at) + '</div></div>' + matchTag(p, o) + '</div>';
+        }).join('') + '</div><p class="muted" style="font-size:13px">' + (isPk ? 'If you have another shift that day, you can offer it too.' : 'You can propose another shift too.') + '</p>';
+      }
+      html += isPk
+        ? '<div class="notice" style="margin:12px 0">' + ic('info', 'sm') + '<p>Have a shift on ' + SB.fmtDate(o.shift_date, true) + ' you want to give away? Offer it to ' + h(o.creator_name) + '. They choose one person. Nothing changes on your roster without supervisor approval.</p></div>' +
+          '<button class="btn blue block" data-act="propose" data-id="' + h(o.id) + '">' + ic('pickup') + 'Offer My Shift</button>' +
+          '<p class="muted" style="font-size:13px;margin-top:10px">' + respLabel(o, curr.length) + ' so far.</p>'
+        : '<div class="notice" style="margin:12px 0">' + ic('info', 'sm') + '<p>Any shift is welcome, even if it does not match their preference. ' + h(o.creator_name) + ' decides. Nothing changes on your roster without supervisor approval.</p></div>' +
+          '<button class="btn orange block" data-act="propose" data-id="' + h(o.id) + '">' + ic('swap') + 'Propose a Swap</button>' +
+          '<p class="muted" style="font-size:13px;margin-top:10px">' + plural(curr.length, 'proposal') + ' so far.</p>';
+    }
+    if (own) html += '<button class="btn danger block" style="margin-top:16px" data-act="cancel" data-id="' + h(o.id) + '">Cancel offer</button>';
+  } else if (o.status === 'selected' && own) {
+    html += '<button class="btn danger block" style="margin-top:12px" data-act="cancel" data-id="' + h(o.id) + '">Cancel offer</button>';
+  } else if (o.status !== 'selected' && o.status !== 'completed') {
+    html += '<div class="notice info">' + ic('info', 'sm') + '<p>This offer is no longer taking responses. It is kept here for history.</p></div>';
+  }
+
+  html += historyBlock(o);
+  html += '</div>';
+  return html;
+}
+function arrangement(o, p) {
+  if (o.type === 'swap' && p) {
+    return '<div class="pair"><div class="side-a"><small>' + h(o.creator_name) + ' (ID ' + h(o.creator_id) + ') gives</small><b>' + h(SB.offerShift(o, true)) + '</b></div>' +
+      '<div style="text-align:center;color:var(--orange)">' + ic('swap') + '</div>' +
+      '<div class="side-b"><small>' + h(o.selected_employee_name) + ' (ID ' + h(o.selected_employee_id) + ') gives</small><b>' + h(SB.proposalShift(p, true)) + '</b></div></div>';
+  }
+  if (o.type === 'pickup' && p) {
+    return '<div class="pair"><div class="side-a"><small>' + h(o.selected_employee_name) + ' (ID ' + h(o.selected_employee_id) + ') gives their shift to</small><b>' + h(o.creator_name) + ' (ID ' + h(o.creator_id) + ')</b></div>' +
+      '<div class="side-b"><small>Shift</small><b>' + h(SB.proposalShift(p, true)) + '</b></div></div>';
+  }
+  var verb = 'gives the shift to';
+  return '<div class="pair"><div class="side-a"><small>' + h(o.creator_name) + ' (ID ' + h(o.creator_id) + ') ' + verb + '</small><b>' + h(o.selected_employee_name) + ' (ID ' + h(o.selected_employee_id) + ')</b></div>' +
+    '<div class="side-b"><small>Shift</small><b>' + h(SB.offerShift(o, true)) + '</b></div></div>';
+}
+function matchTag(p, o) {
+  if (o && o.type === 'pickup') {
+    if (!o.start_time && !o.period) return '';
+    return p.is_match === '1' ? '<span class="m yes">Requested time</span>' : '<span class="m no">Different time</span>';
+  }
+  return p.is_match === '1' ? '<span class="m yes">Preferred match</span>' : '<span class="m no">Alternative</span>';
+}
+function timeRange(o) { return o.start_time ? SB.fmtTime(o.start_time) : 'Any time'; }
+function respLabel(o, n) {
+  if (o.type === 'swap') return plural(n, 'proposal');
+  if (o.type === 'pickup') return n + (n === 1 ? ' shift' : ' shifts') + ' offered';
+  return plural(n, 'interested employee');
+}
+function candidatesBlock(o, curr) {
+  var isSwap = o.type === 'swap', isPk = o.type === 'pickup', usesP = isSwap || isPk;
+  if (!curr.length) {
+    return '<div class="panel empty" style="padding:22px"><h3>' + (isSwap ? 'No swap proposals yet' : isPk ? 'No one has offered a shift yet' : 'No one is interested yet') + '</h3><p>You will get a notification when someone responds. You choose who gets it.</p></div>';
+  }
+  var f = S.candFilter || 'all';
+  var shown = curr;
+  var head = '<div class="section-head" style="margin-top:6px"><h2>' + (isSwap ? 'Swap proposals' : isPk ? 'Shifts offered to you' : 'Interested employees') + '</h2><span class="muted">' + curr.length + '</span></div>' +
+    '<p class="muted" style="font-size:13px;margin:-4px 0 10px">In the order they responded. You choose one person. ' + 'The first person is not chosen automatically.</p>';
+  if (isSwap) {
+    var nm = curr.filter(function (p) { return p.is_match === '1'; }).length;
+    head += '<div class="chips" style="margin-bottom:10px">' + [['all', 'All Offers', curr.length], ['exact', 'Preferred / Exact Matches', nm], ['alt', 'Alternative Offers', curr.length - nm]].map(function (d) {
+      return '<button class="chip" data-act="candFilter" data-f="' + d[0] + '" aria-pressed="' + (f === d[0]) + '">' + d[1] + ' <span class="n">' + d[2] + '</span></button>';
+    }).join('') + '</div>';
+    shown = curr.filter(function (p) { return f === 'all' || (f === 'exact' ? p.is_match === '1' : p.is_match !== '1'); });
+  }
+  var idx = {}; curr.forEach(function (x, i) { idx[x.id] = i + 1; });
+  return head + '<div class="cands">' + (shown.length ? shown.map(function (x) {
+    return '<div class="cand"><span class="pos">' + idx[x.id] + '</span><div class="body"><div class="nm">' + h(x.employee_name) + '</div>' +
+      '<div class="s">ID ' + h(x.employee_id) + ', ' + ago(x.created_at) + '</div>' +
+      (usesP ? '<div style="margin-top:4px;font-weight:600;font-size:14px">' + h(SB.proposalShift(x)) + ' ' + matchTag(x, o) + '</div>' : '') + '</div>' +
+      '<button class="btn primary sm" data-act="select" data-id="' + h(o.id) + '" data-emp="' + h(x.employee_id) + '" data-prop="' + (usesP ? h(x.id) : '') + '">Select</button></div>';
+  }).join('') : '<p class="muted">No proposals in this filter.</p>') + '</div>';
+}
+function historyBlock(o) {
+  var hs = D().history.filter(function (x) { return x.offer_id === o.id; }).sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
+  if (!hs.length) return '';
+  var lastRound = null;
+  return '<details class="hist"><summary>Offer history (' + hs.length + ')</summary><ul class="tl">' + hs.map(function (x) {
+    var r = '';
+    if (x.round !== lastRound && +o.round > 1) { r = '<div class="round">Round ' + h(x.round) + '</div>'; }
+    lastRound = x.round;
+    return '<li>' + r + '<div>' + h(x.details || ACTION_TEXT[x.action]) + '</div><div class="when">' + (x.actor_id === 'system' ? 'Automatic' : h(x.actor_name)) + ', ' + SB.fmtDateTime(x.created_at) + '</div></li>';
+  }).join('') + '</ul></details>';
+}
+
+/* ----- SMS drafts ----- */
+function smsModal(id) {
+  openModal({
+    live: true,
+    title: function () { return 'SMS drafts'; },
+    body: function () {
+      var o = offerById(id);
+      if (!o) return '';
+      var p = o.selected_proposal_id ? proposalById(o.selected_proposal_id) : null;
+      var d = SB.smsDrafts(o, p);
+      var iAmCreator = mine(o);
+      var cards = [
+        { who: d.creator, mineFlag: iAmCreator, k: 'c' },
+        { who: d.other, mineFlag: !iAmCreator, k: 'o' }
+      ].sort(function (a, b) { return b.mineFlag - a.mineFlag; });
+      return '<div class="sheet-body">' +
+        '<div class="notice firm">' + ic('alert', 'sm') + '<p><b>' + h(SMS_REMINDER) + '</b></p></div>' +
+        '<div class="flabel" style="margin:16px 0 8px">Arrangement</div>' + arrangement(o, p) +
+        '<p class="muted" style="font-size:13px;margin:12px 0 0">Each person sends their own message to the supervisor. SHIFTBOARD never sends SMS for you.</p>' +
+        cards.map(function (c) {
+          return '<div class="sms' + (c.mineFlag ? ' mine' : '') + '"><div class="sms-h"><span>' + (c.mineFlag ? 'Your message' : 'Message for ' + h(c.who.name)) + '</span>' +
+            '<button class="btn ' + (c.mineFlag ? 'primary' : 'ghost') + ' sm" data-act="copy" data-k="' + c.k + '" data-id="' + h(o.id) + '">' + ic('copy', 'sm') + 'Copy Message</button></div><pre>' + h(c.who.text) + '</pre></div>';
+        }).join('') +
+        '<p class="muted" style="font-size:12.5px;margin-top:12px">Drafts generated ' + SB.fmtDateTime(o.sms_generated_at) + '.</p></div>';
+    }
+  });
+}
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise(function (res, rej) {
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); }
+    ta.remove();
+  });
+}
+
+/* ----- create offer ----- */
+function createModal(type) {
+  var st = { type: type || null, date: '', start: '', end: '', period: '', hasPref: false, pdate: '', pstart: '', pend: '', pperiod: '', rid: reqId(), err: '' };
+  openModal({
+    title: function () { return st.type ? 'New ' + SB.TYPE_LABEL[st.type] + ' offer' : 'New offer'; },
+    body: function () {
+      if (!st.type) {
+        return '<div class="sheet-body"><p class="sub" style="margin-bottom:14px">What would you like to post?</p><div class="typepick">' +
+          '<button data-act="ctype" data-t="giveaway"><span class="ic g">' + ic('giveaway') + '</span><span><b>Giveaway</b><span>Give away one of your rostered shifts to someone else.</span></span></button>' +
+          '<button data-act="ctype" data-t="pickup"><span class="ic b">' + ic('pickup') + '</span><span><b>Pick Up</b><span>Ask for a shift. Choose the day, and a time if you have one in mind.</span></span></button>' +
+          '<button data-act="ctype" data-t="swap"><span class="ic o">' + ic('swap') + '</span><span><b>Swap</b><span>Exchange one of your shifts for someone else\'s.</span></span></button>' +
+          '</div><div class="notice" style="margin-top:16px">' + ic('info', 'sm') + '<p>Check your official roster first, then enter the shift exactly as it appears there.</p></div></div>';
+      }
+      return '<form id="cform" novalidate><div class="sheet-body">' +
+        '<div class="notice" style="margin-bottom:16px">' + ic('info', 'sm') + '<div><p>Always check your official roster. SHIFTBOARD does not change your official roster.</p><p>Supervisor approval is required before any shift arrangement becomes official.</p></div></div>' +
+        '<div class="flabel" style="margin-bottom:10px">' + (st.type === 'swap' ? 'Your current shift' : st.type === 'pickup' ? 'Shift you want to pick up' : 'Your shift') + '</div>' +
+        shiftFields('c', st.date, st.start, '', st.period, false, { timesOptional: st.type === 'pickup' }) +
+        (st.type === 'swap' ? '<label class="check"><input type="checkbox" id="cpref"' + (st.hasPref ? ' checked' : '') + '> I have a preferred shift in return</label>' +
+          (st.hasPref ? '<div class="prefbox"><div class="flabel" style="margin-bottom:4px">Preferred shift</div><p class="muted" style="font-size:13px;margin:0 0 10px">Only a suggestion. Others can still offer different shifts. Fill in what matters to you.</p>' +
+            shiftFields('p', st.pdate, st.pstart, '', st.pperiod, true) + '</div>' : '') : '') +
+        '<div id="cexp"></div>' + (st.err ? '<p class="ferr">' + h(st.err) + '</p>' : '') +
+        '</div><div class="sheet-foot"><button type="button" class="btn ghost" data-act="ctype" data-t="">Back</button><button class="btn primary" type="submit" id="cbtn">Publish offer</button></div></form>';
+    },
+    mount: function (el) {
+      var f = $('#cform', el);
+      if (!f) return;
+      var read = function () {
+        st.date = $('#c_date', el).value; st.start = $('#c_start', el).value;
+        if ($('#p_date', el)) { st.pdate = $('#p_date', el).value; st.pstart = $('#p_start', el).value; }
+      };
+      var exp = function () {
+        read();
+        var box = $('#cexp', el);
+        var anyT = st.type === 'pickup' && !st.start;
+        if (SB.validDate(st.date) && (SB.validTime(st.start) || anyT)) {
+          var e = SB.expiresAtIso(st.date, anyT ? '' : st.start), late = new Date(e).getTime() <= now();
+          box.innerHTML = '<p class="' + (late ? 'ferr' : 'muted') + '" style="font-size:13.5px;margin:0 0 6px">' + (late ? (anyT ? 'That day has already started, so this request can no longer be posted.' : 'This shift starts in less than 4 hours, so it can no longer be posted.')
+            : 'This offer will close automatically at ' + SB.fmtDateTime(e) + (anyT ? ' (start of that day, because no time was given).' : ' (4 hours before the shift).')) + '</p>';
+        } else box.innerHTML = '';
+      };
+      f.addEventListener('input', function (ev) {
+        if (ev.target.id === 'c_date' || ev.target.id === 'p_date') { read(); repaintPeriods(el, st); }
+        exp();
+      });
+      var pref = $('#cpref', el);
+      if (pref) pref.addEventListener('change', function () { read(); st.hasPref = pref.checked; paintModals(); });
+      el.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-pp]');
+        if (!b) return;
+        var key = b.getAttribute('data-pp') === 'c' ? 'period' : 'pperiod';
+        st[key] = st[key] === b.getAttribute('data-p') ? '' : b.getAttribute('data-p');
+        read(); repaintPeriods(el, st);
+      });
+      exp();
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault(); read();
+        var v = st.type === 'pickup' && !st.start ? (SB.validDate(st.date) ? '' : 'Please choose the date.') : validateShift(st.date, st.start);
+        if (v) { st.err = v; paintModals(); return; }
+        submitOffer(st, false, $('#cbtn', el));
+      });
+    }
+  });
+  var m = modals[modals.length - 1];
+  m.st = st;
+}
+function shiftFields(px, date, start, end, period, optional, opts) {
+  opts = opts || {};
+  var per = SB.validDate(date) ? SB.periodsFor(date) : SB.PERIODS_WEEKDAY;
+  var tOpt = optional || opts.timesOptional;
+  return '<div class="field"><label for="' + px + '_date">Date' + (optional ? ' (optional)' : '') + '</label><input class="input" type="date" id="' + px + '_date" value="' + h(date) + '"' + (optional ? '' : ' required') + (opts.lockDate ? ' readonly style="background:var(--muted-bg)"' : (px === 'c' ? ' autofocus' : '')) + '></div>' +
+    '<div class="field"><label for="' + px + '_start">Start time' + (tOpt ? ' (optional)' : '') + '</label><input class="input" type="time" id="' + px + '_start" value="' + h(start) + '" step="300" style="max-width:220px"></div>' +
+    (opts.timesOptional ? '<p class="hint muted" style="font-size:12.5px;margin:-6px 0 12px">Leave it empty if any time works for you.</p>' : '') +
+    '<div class="field"><span class="flabel">Shift period (optional)</span><div class="opt" id="' + px + '_per">' + periodBtns(px, per, period) + '</div>' +
+    '<span class="hint">Monday to Friday: Breakfast or Dinner. Weekends: Breakfast, Lunch or Dinner.</span></div>';
+}
+function periodBtns(px, per, val) {
+  return per.map(function (p) { return '<button type="button" data-pp="' + px + '" data-p="' + p + '" aria-pressed="' + (val === p) + '">' + p + '</button>'; }).join('');
+}
+function repaintPeriods(el, st) {
+  [['c', 'date', 'period'], ['p', 'pdate', 'pperiod']].forEach(function (x) {
+    var box = $('#' + x[0] + '_per', el);
+    if (!box) return;
+    var per = SB.validDate(st[x[1]]) ? SB.periodsFor(st[x[1]]) : SB.PERIODS_WEEKDAY;
+    if (st[x[2]] && per.indexOf(st[x[2]]) === -1) st[x[2]] = '';
+    box.innerHTML = periodBtns(x[0], per, st[x[2]]);
+  });
+}
+function validateShift(d, s) {
+  if (!SB.validDate(d)) return 'Please choose the shift date.';
+  if (!SB.validTime(s)) return 'Please enter the start time from your roster.';
+  return '';
+}
+function submitOffer(st, force, btn) {
+  run('create', 'createOffer', {
+    type: st.type, shift_date: st.date, start_time: st.start, period: st.period,
+    pref_date: st.hasPref ? st.pdate : '', pref_start: st.hasPref ? st.pstart : '', pref_period: st.hasPref ? st.pperiod : '',
+    force: force, client_req_id: st.rid
+  }, btn).then(function (r) {
+    if (!r) return;
+    if (r.ok) {
+      closeAll(); toast('Offer published'); sync(true);
+      offerModal(r.data.offer.id);
+    } else if (r.code === 'CONFLICT') {
+      conflictModal(r.extra.conflicts, function (b) { closeModal(); submitOffer(st, true, b); });
+    } else { st.err = r.error; paintModals(); }
+  });
+}
+function conflictModal(list, onContinue) {
+  confirmModal({
+    title: 'Possible conflict',
+    html: '<div class="notice">' + ic('alert', 'sm') + '<p><b>This shift is already involved in another active negotiation. Publishing another offer may create a conflict.</b></p></div>' +
+      '<ul style="margin:12px 0 0;padding-left:18px;font-size:14px">' + list.map(function (c) { return '<li>' + h(c.text) + '</li>'; }).join('') + '</ul>',
+    cancel: 'Go Back', confirm: 'Continue Anyway', onConfirm: onContinue
+  });
+}
+
+/* ----- swap proposal ----- */
+function proposeModal(id) {
+  var o = offerById(id);
+  var isPk = o.type === 'pickup';
+  var st = isPk ? { date: o.shift_date, start: o.start_time || '', period: o.period || '', rid: reqId(), err: '' }
+    : { date: o.pref_date || '', start: o.pref_start || '', period: o.pref_period || '', rid: reqId(), err: '' };
+  openModal({
+    title: function () { return isPk ? 'Offer My Shift' : 'Propose a Swap'; },
+    body: function () {
+      return '<form id="pform" novalidate><div class="sheet-body">' +
+        (isPk ? '<div class="panel" style="margin-bottom:14px"><small class="muted">' + h(o.creator_name) + ' wants to pick up</small><div style="font-weight:700">' + h(SB.offerShift(o, true)) + '</div></div>' +
+          '<div class="flabel" style="margin-bottom:10px">Your shift on that day</div>'
+        : '<div class="panel" style="margin-bottom:14px"><small class="muted">' + h(o.creator_name) + ' is offering</small><div style="font-weight:700">' + h(SB.offerShift(o, true)) + '</div>' +
+          '<small class="muted">Would like: ' + h(SB.preferenceText(o)) + '</small></div>' +
+          '<div class="flabel" style="margin-bottom:10px">Your shift to give in return</div>') +
+        shiftFields('c', st.date, st.start, '', st.period, false, { lockDate: isPk }) +
+        '<div id="pmatch"></div>' + (st.err ? '<p class="ferr">' + h(st.err) + '</p>' : '') +
+        '<div class="notice">' + ic('info', 'sm') + '<p>Check your official roster first. A proposal does not change your roster. If selected, both of you need supervisor approval by SMS.</p></div>' +
+        '</div><div class="sheet-foot"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn ' + (isPk ? 'blue' : 'orange') + '" type="submit" id="pbtn">' + (isPk ? 'Offer my shift' : 'Send proposal') + '</button></div></form>';
+    },
+    mount: function (el) {
+      var f = $('#pform', el);
+      var read = function () { st.date = $('#c_date', el).value; st.start = $('#c_start', el).value; };
+      var match = function () {
+        read();
+        var box = $('#pmatch', el);
+        if (!SB.validDate(st.date) || !SB.validTime(st.start)) { box.innerHTML = ''; return; }
+        var m = SB.isMatch(o, { shift_date: st.date, start_time: st.start, period: st.period });
+        if (isPk && !o.start_time && !o.period) { box.innerHTML = ''; return; }
+        box.innerHTML = '<p style="margin:0 0 12px;font-size:14px">' + (isPk
+          ? (m ? '<span class="m yes">Requested time</span> This matches the time ' + h(o.creator_name) + ' asked for.' : '<span class="m no">Different time</span> Not the time they asked for, but they can still accept it.')
+          : (m ? '<span class="m yes">Preferred match</span> This matches what ' + h(o.creator_name) + ' would like.'
+          : '<span class="m no">Alternative</span> Different from their preference, but they can still accept it.')) + '</p>';
+      };
+      f.addEventListener('input', function (ev) { if (ev.target.id === 'c_date') { read(); repaintPeriods(el, st); } match(); });
+      el.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-pp]'); if (!b) return;
+        st.period = st.period === b.getAttribute('data-p') ? '' : b.getAttribute('data-p');
+        read(); repaintPeriods(el, st); match();
+      });
+      match();
+      var send = function (force, btn) {
+        run('propose', 'submitProposal', { offer_id: id, shift_date: st.date, start_time: st.start, period: st.period, force: force, client_req_id: st.rid }, btn)
+          .then(function (r) {
+            if (!r) return;
+            if (r.ok) { closeAll(); toast((isPk ? 'Shift offered to ' : 'Swap proposal sent to ') + o.creator_name); sync(true).then(function () { offerModal(id); }); }
+            else if (r.code === 'CONFLICT') conflictModal(r.extra.conflicts, function (b) { closeModal(); send(true, b); });
+            else { st.err = r.error; paintModals(); }
+          });
+      };
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault(); read();
+        var v = validateShift(st.date, st.start);
+        if (v) { st.err = v; paintModals(); return; }
+        send(false, $('#pbtn', el));
+      });
+    }
+  });
+}
+
+/* ----- select ----- */
+function selectFlow(o, empId, propId) {
+  var name, p = null;
+  if (SB.usesProposals(o)) { p = proposalById(propId); name = p.employee_name; }
+  else name = cands(o).filter(function (x) { return x.employee_id === empId; })[0].employee_name;
+  var preview = Object.assign({}, o, { selected_employee_name: name, selected_employee_id: empId });
+  confirmModal({
+    title: 'Select ' + name + '?',
+    html: '<p style="margin:0 0 12px">You are choosing one person. SMS drafts will be created for both of you to send to your supervisor.</p>' +
+      arrangement(preview, p) +
+      '<div class="notice" style="margin-top:14px">' + ic('alert', 'sm') + '<p>Selecting someone is not supervisor approval. ' + h(SMS_REMINDER.replace('Remember: ', '')) + '</p></div>',
+    cancel: 'Go Back', confirm: 'Select and create SMS drafts',
+    onConfirm: function (btn) {
+      run('select', 'selectCandidate', { offer_id: o.id, employee_id: empId, proposal_id: propId || '' }, btn).then(function (r) {
+        if (!r) return;
+        if (r.ok) { closeAll(); toast(name + ' selected. Now send your SMS'); sync(true).then(function () { offerModal(o.id); smsModal(o.id); }); }
+        else { closeModal(); toast(r.error, true); sync(true); }
+      });
+    }
+  });
+}
+function simpleAction(key, action, id, okMsg, btn) {
+  return run(key, action, { offer_id: id }, btn).then(function (r) {
+    if (!r) return;
+    if (r.ok) { closeAll(); toast(okMsg); sync(true).then(function () { offerModal(id); }); }
+    else { closeModal(); toast(r.error, true); sync(true); }
+  });
+}
+
+/* ---------------- events ---------------- */
+var ACT = {
+  nav: function (el) {
+    S.view = el.getAttribute('data-view');
+    if (el.getAttribute('data-tab')) S.actTab = el.getAttribute('data-tab');
+    if (S.view === 'offers') S.mode = 'list';
+    closeAll(); render(); window.scrollTo(0, 0);
+  },
+  disc: function () { S.discOpen = !S.discOpen; render(); },
+  tab: function (el) { S.actTab = el.getAttribute('data-tab'); render(); },
+  filter: function (el) { S.filter = el.getAttribute('data-f'); render(); },
+  mode: function (el) { S.mode = el.getAttribute('data-m'); render(); },
+  month: function (el) {
+    var d = +el.getAttribute('data-dir');
+    S.month.m += d;
+    if (S.month.m < 0) { S.month.m = 11; S.month.y--; } else if (S.month.m > 11) { S.month.m = 0; S.month.y++; }
+    render();
+  },
+  msPeriod: function (el) { var p = el.getAttribute('data-p'); S.myShift.period = S.myShift.period === p ? '' : p; render(); },
+  day: function (el) {
+    var d = el.getAttribute('data-d');
+    var list = applyFilter(openOffers()).filter(function (o) { return o.shift_date === d; });
+    if (!list.length) return;
+    openModal({
+      live: true,
+      title: function () { return SB.fmtDate(d, true); },
+      body: function () {
+        var l = applyFilter(openOffers()).filter(function (o) { return o.shift_date === d; });
+        return '<div class="sheet-body"><div class="dockets" style="grid-template-columns:1fr">' + (l.length ? l.map(function (o) { return docket(o); }).join('') : emptyState('No open offers', 'Offers for this day have closed.')) + '</div></div>';
+      }
+    });
+  },
+  open: function (el) { offerModal(el.getAttribute('data-id')); },
+  close: function () { closeModal(); },
+  scrim: function (el, ev) { if (ev.target === el) closeModal(); },
+  create: function () { createModal(); },
+  ctype: function (el) {
+    var m = modals[modals.length - 1];
+    m.st.type = el.getAttribute('data-t') || null; m.st.err = '';
+    paintModals();
+  },
+  interest: function (el) {
+    var id = el.getAttribute('data-id');
+    run('int' + id, 'expressInterest', { offer_id: id, client_req_id: reqId() }, el).then(function (r) {
+      if (!r) return;
+      if (r.ok) { toast('You are on the list'); sync(true); }
+      else { toast(r.error, true); sync(true); }
+    });
+  },
+  propose: function (el) { proposeModal(el.getAttribute('data-id')); },
+  candFilter: function (el) { S.candFilter = el.getAttribute('data-f'); refreshModals(); },
+  select: function (el) {
+    var o = offerById(el.getAttribute('data-id'));
+    selectFlow(o, el.getAttribute('data-emp'), el.getAttribute('data-prop'));
+  },
+  sms: function (el) { smsModal(el.getAttribute('data-id')); },
+  copy: function (el) {
+    var o = offerById(el.getAttribute('data-id'));
+    var d = SB.smsDrafts(o, o.selected_proposal_id ? proposalById(o.selected_proposal_id) : null);
+    copyText(el.getAttribute('data-k') === 'c' ? d.creator.text : d.other.text).then(function () {
+      toast('Message copied. Paste it into your SMS to the supervisor');
+      el.innerHTML = ic('check', 'sm') + 'Copied';
+    }, function () { toast('Could not copy. Press and hold the message to copy it.', true); });
+  },
+  complete: function (el) {
+    var id = el.getAttribute('data-id');
+    confirmModal({
+      title: 'Mark as Completed?',
+      html: '<div class="notice">' + ic('alert', 'sm') + '<p><b>Only continue if your supervisor has explicitly approved this arrangement.</b></p></div>' +
+        '<p style="margin:12px 0 0">This is your own report. SHIFTBOARD cannot verify it with the company and does not change the official roster. The offer moves to history.</p>',
+      confirm: 'Mark as Completed',
+      onConfirm: function (b) { simpleAction('done' + id, 'markCompleted', id, 'Marked as Completed', b); }
+    });
+  },
+  notComplete: function (el) {
+    var id = el.getAttribute('data-id');
+    confirmModal({
+      title: 'Mark as Not Completed?',
+      html: '<p style="margin:0">Use this if the supervisor did not approve it, or the arrangement is not going ahead.</p>' +
+        '<p style="margin:10px 0 0">The offer goes back to Available so people can express interest again. The previous selection stays in the history. If the offer is already past its closing time, it becomes Expired instead.</p>',
+      confirm: 'Mark Not Completed',
+      onConfirm: function (b) { simpleAction('nc' + id, 'markNotCompleted', id, 'Marked as Not Completed. The offer is open again', b); }
+    });
+  },
+  cancel: function (el) {
+    var id = el.getAttribute('data-id');
+    confirmModal({
+      title: 'Cancel this offer?',
+      html: '<p style="margin:0">The offer is withdrawn and will not come back as available. Anyone who responded will be notified. The history is kept.</p>',
+      danger: true, cancel: 'Keep offer', confirm: 'Cancel offer',
+      onConfirm: function (b) { simpleAction('cx' + id, 'cancelOffer', id, 'Offer cancelled', b); }
+    });
+  },
+  note: function (el) {
+    var id = el.getAttribute('data-id'), off = el.getAttribute('data-offer');
+    var n = D().notifications.filter(function (x) { return x.id === id; })[0];
+    if (n && n.read !== '1') { n.read = '1'; render(); api('markRead', { ids: [id] }); }
+    if (off) offerModal(off);
+  },
+  readAll: function (el) {
+    run('readAll', 'markRead', {}, el).then(function (r) {
+      if (r && r.ok) { D().notifications.forEach(function (n) { n.read = '1'; }); render(); toast('All notifications marked as read'); }
+      else if (r) toast(r.error, true);
+    });
+  },
+  logout: function () {
+    confirmModal({
+      title: 'Switch employee?',
+      html: '<p style="margin:0">You are signed in as <b>' + h(S.me.full_name) + '</b> (ID ' + h(S.me.employee_id) + '). Your activity stays saved.</p>',
+      cancel: 'Stay', confirm: 'Switch employee',
+      onConfirm: function () {
+        try { localStorage.removeItem('shiftboard_me'); } catch (e) {}
+        S.me = null; S.loaded = false; S.data = { offers: [], interests: [], proposals: [], notifications: [], history: [] };
+        clearInterval(syncTimer); closeAll(); render();
+      }
+    });
+  },
+  resetDemo: function () {
+    if (!confirm('Delete all demo data in this browser?')) return;
+    try { localStorage.removeItem('shiftboard_demo_v1'); } catch (e) {}
+    toast('Demo data reset');
+  }
+};
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-act]');
+  if (!el) return;
+  var a = el.getAttribute('data-act');
+  if (ACT[a]) ACT[a](el, ev);
+});
+document.addEventListener('change', function (ev) {
+  if (ev.target.id === 'msDate') { S.myShift.date = ev.target.value; if (S.myShift.period && SB.periodsFor(S.myShift.date).indexOf(S.myShift.period) === -1) S.myShift.period = ''; render(); }
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && modals.length) closeModal(); });
+
+document.addEventListener('submit', function (ev) {
+  if (ev.target.id !== 'loginForm') return;
+  ev.preventDefault();
+  doLogin(false);
+});
+function doLogin(confirmName) {
+  var name = $('#lname').value, id = $('#lid').value;
+  S._ln = name; S._li = id;
+  var msg = $('#loginMsg');
+  if (name.trim().length < 2 || !id.trim()) { msg.innerHTML = '<p class="ferr">Please enter your full name and Employee ID.</p>'; return; }
+  var btn = $('#loginBtn');
+  S.me = null;
+  run('login', 'login', { full_name: name, employee_id: id, confirm: confirmName }, btn).then(function (r) {
+    if (!r) return;
+    if (r.ok) {
+      S.me = r.data.employee;
+      try { localStorage.setItem('shiftboard_me', JSON.stringify(S.me)); } catch (e) {}
+      S.view = 'dashboard'; render(); sync(); startPolling();
+      toast('Signed in as ' + S.me.full_name);
+    } else if (r.code === 'NAME_MISMATCH') {
+      msg.innerHTML = '<div class="notice" style="margin-bottom:14px">' + ic('alert', 'sm') + '<div><p>Employee ID ' + h(id.trim().toUpperCase()) + ' is registered as <b>' + h(r.extra.registered_name) + '</b>.</p>' +
+        '<p style="margin-top:8px"><button type="button" class="btn primary sm" id="asReg">Continue as ' + h(r.extra.registered_name) + '</button></p></div></div>';
+      $('#asReg').addEventListener('click', function () { doLogin(true); });
+    } else {
+      msg.innerHTML = '<p class="ferr">' + h(r.error) + '</p>';
+    }
+  });
+}
+
+/* ---------------- boot ---------------- */
+try { S.me = JSON.parse(localStorage.getItem('shiftboard_me') || 'null'); } catch (e) { S.me = null; }
+render();
+if (S.me) { sync(); startPolling(); }
+setInterval(function () { if (S.me && S.loaded && !modals.length) render(); }, 60000); // refresh countdowns
+})();
+</script>
+</body>
+</html>
