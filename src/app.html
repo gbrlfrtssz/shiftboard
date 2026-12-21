@@ -193,7 +193,7 @@ h2{font-size:18px;font-weight:700;margin:0}
 .day:hover{border-color:var(--ink-3)}
 .day{min-width:0;overflow:hidden}
 .day .dn{font-size:13px;font-weight:700;white-space:nowrap}
-.day .dn small{font-size:10.5px;font-weight:600;color:var(--ink-3);margin-left:2px}
+.day.blank{background:transparent;border:0;cursor:default}
 .day.other{background:transparent;border-style:dashed;opacity:.55}
 .day.past{opacity:.45}
 .day.today{border:2px solid var(--brand)}
@@ -691,39 +691,42 @@ function filterBar() {
 
 /* ----- calendar ----- */
 function calendarView() {
-  return '<div class="page-head"><div><h1>Offers</h1><p class="sub">Open shifts from the whole team for the next 4 weeks. Tap a day to see them or post one.</p></div>' +
+  return '<div class="page-head"><div><h1>Offers</h1><p class="sub">Open shifts from the whole team for this month and next. Tap a day to see them or post one.</p></div>' +
     '<div class="seg" role="group" aria-label="View"><button data-act="mode" data-m="calendar" aria-pressed="' + (S.mode === 'calendar') + '">' + ic('calendar', 'sm') + 'Calendar</button>' +
     '<button data-act="mode" data-m="list" aria-pressed="' + (S.mode === 'list') + '">' + ic('list', 'sm') + 'List</button></div></div>' +
     filterBar() + '<div style="margin-top:14px">' + (S.mode === 'list' ? offerList() : calendarGrid()) + '</div>';
 }
 function calendarGrid() {
-  // Rolling 4 weeks: starts on the Monday of this week (Brisbane time)
+  // Always two full months: this month and next month (Brisbane time). Next month the window moves on by itself.
   var today = todayStr();
-  var startStr = SB.addDays(today, -((SB.dayOfWeek(today) + 6) % 7));
-  var start = new Date(startStr + 'T00:00:00Z');
-  var endStr = SB.addDays(startStr, 27);
-  var later = 0;
-  var byDate = {};
+  var y = +today.slice(0, 4), m = +today.slice(5, 7) - 1;
+  var lastDay = new Date(Date.UTC(y, m + 2, 0)).toISOString().slice(0, 10);
+  var byDate = {}, later = 0;
   applyFilter(openOffers()).forEach(function (o) {
     var d = byDate[o.shift_date] || (byDate[o.shift_date] = { g: 0, b: 0, o: 0 });
     if (o.type === 'swap') d.o++; else if (o.type === 'pickup') d.b++; else d.g++;
-    if (o.shift_date > endStr) later++;
+    if (o.shift_date > lastDay) later++;
   });
-  var weeks = 4;
+  return monthGrid(y, m, today, byDate) + monthGrid(m === 11 ? y + 1 : y, (m + 1) % 12, today, byDate) +
+    (later ? '<p class="muted" style="font-size:13px;margin:10px 0 0">' + plural(later, 'offer') + ' after ' + SB.fmtDate(lastDay) + '. <button class="link" data-act="mode" data-m="list">See them in List</button></p>' : '') +
+    '<div class="legend"><span><i style="background:var(--green)"></i>Giveaway</span><span><i style="background:var(--blue)"></i>Pick Up</span><span><i style="background:var(--orange)"></i>Swap</span><span><i style="border:2px solid var(--brand)"></i>Today</span></div>';
+}
+var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function monthGrid(y, m, today, byDate) {
+  var days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  var lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // Monday first
   var cells = '';
   ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (w) { cells += '<div class="wd">' + w + '</div>'; });
-  for (var i = 0; i < weeks * 7; i++) {
-    var d = new Date(start.getTime() + i * 864e5).toISOString().slice(0, 10);
+  for (var b = 0; b < lead; b++) cells += '<div class="day blank" aria-hidden="true"></div>';
+  for (var n = 1; n <= days; n++) {
+    var d = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
     var c = byDate[d];
     var cls = 'day' + (d < today ? ' past' : '') + (d === today ? ' today' : '') + (c ? ' has' : '');
     var label = SB.fmtDate(d, true) + (c ? ', ' + [c.g ? c.g + ' giveaway' : '', c.b ? c.b + ' pick up' : '', c.o ? c.o + ' swap' : ''].filter(Boolean).join(', ') : ', no offers');
-    cells += '<button class="' + cls + '" data-act="day" data-d="' + d + '" aria-label="' + h(label) + '"><span class="dn">' + (+d.slice(8)) + (+d.slice(8) === 1 || i === 0 ? '<small>' + SB.MONTHS[+d.slice(5, 7) - 1] + '</small>' : '') + '</span>' +
+    cells += '<button class="' + cls + '" data-act="day" data-d="' + d + '" aria-label="' + h(label) + '"><span class="dn">' + n + '</span>' +
       (c ? '<span class="cnts">' + (c.g ? '<span class="cnt g">' + c.g + '</span>' : '') + (c.b ? '<span class="cnt b">' + c.b + '</span>' : '') + (c.o ? '<span class="cnt o">' + c.o + '</span>' : '') + '</span>' : '') + '</button>';
   }
-  return '<div class="panel"><div class="cal-head"><h2>' + SB.fmtDate(startStr) + ' to ' + SB.fmtDate(endStr) + '</h2></div>' +
-    '<div class="cal">' + cells + '</div>' +
-    (later ? '<p class="muted" style="font-size:13px;margin:10px 0 0">' + plural(later, 'offer') + ' after ' + SB.fmtDate(endStr) + '. <button class="link" data-act="mode" data-m="list">See them in List</button></p>' : '') +
-    '<div class="legend"><span><i style="background:var(--green)"></i>Giveaway</span><span><i style="background:var(--blue)"></i>Pick Up</span><span><i style="background:var(--orange)"></i>Swap</span><span><i style="border:2px solid var(--brand)"></i>Today</span></div></div>';
+  return '<div class="panel" style="margin-bottom:12px"><div class="cal-head"><h2>' + MONTH_NAMES[m] + ' ' + y + '</h2></div><div class="cal">' + cells + '</div></div>';
 }
 function offerList() {
   var list = applyFilter(openOffers());

@@ -47,7 +47,7 @@ async def main():
         await p.screenshot(path='shots/04-dash-ben.png',full_page=True)
         # Offers tab must open on the calendar even after using List
         await p.click('.tabbar [data-view="offers"]'); await p.click('[data-m="list"]'); await p.click('.tabbar [data-view="activity"]')
-        await p.click('.tabbar [data-view="offers"]'); assert await p.locator('.cal').count()==1
+        await p.click('.tabbar [data-view="offers"]'); assert await p.locator('.cal').count()==2
         await p.click('.tabbar [data-view="offers"]'); await p.wait_for_selector('.cal')
         await p.screenshot(path='shots/05-calendar.png',full_page=True)
         await p.click('.day.has >> nth=0'); await p.click('#modals .docket >> nth=0')
