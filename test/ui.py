@@ -8,7 +8,7 @@ URL='file:///tmp/sb_test.html'
 errs=[]
 async def login(p,name,eid):
     await p.fill('#lname',name); await p.fill('#lid',eid); await p.click('#loginBtn')
-    await p.wait_for_selector('.stats',timeout=8000)
+    await p.wait_for_selector('.cal',timeout=8000)
 async def logout(p):
     await p.evaluate("localStorage.removeItem('shiftboard_me')"); await p.reload(); await p.wait_for_selector('#loginForm')
 async def main():
@@ -45,28 +45,31 @@ async def main():
         await p.click('text=Go Back'); await p.click('[data-act="close"]')
         await logout(p); await login(p,'Ben Lee','B200')
         await p.screenshot(path='shots/04-dash-ben.png',full_page=True)
-        await p.click('.tabbar [data-view="calendar"]'); await p.wait_for_selector('.cal')
+        # Offers tab must open on the calendar even after using List
+        await p.click('.tabbar [data-view="offers"]'); await p.click('[data-m="list"]'); await p.click('.tabbar [data-view="activity"]')
+        await p.click('.tabbar [data-view="offers"]'); assert await p.locator('.cal').count()==1
+        await p.click('.tabbar [data-view="offers"]'); await p.wait_for_selector('.cal')
         await p.screenshot(path='shots/05-calendar.png',full_page=True)
         await p.click('.day.has >> nth=0'); await p.click('#modals .docket >> nth=0')
         await p.wait_for_selector('[data-act="interest"]'); await p.screenshot(path='shots/06-detail.png',full_page=False)
         await p.click('[data-act="interest"]'); await p.wait_for_selector('text=on the interested list')
         await p.keyboard.press('Escape'); await p.keyboard.press('Escape')
         # propose swap (alternative)
-        await p.click('.tabbar [data-view="offers"]'); await p.click('.docket.swap')
+        await p.click('.tabbar [data-view="offers"]'); await p.click('[data-m="list"]'); await p.click('.docket.swap')
         await p.click('[data-act="propose"]')
         await p.fill('#c_date','2027-01-02'); await p.fill('#c_start','11:00'); 
         await p.screenshot(path='shots/07-propose.png')
         await p.click('#pbtn'); await p.wait_for_selector('text=Your proposals')
         await p.click('[data-act="close"]')
         # offer my shift on Ana's pick up request
-        await p.click('.tabbar [data-view="offers"]'); await p.click('.docket.pickup')
+        await p.click('.tabbar [data-view="offers"]'); await p.click('[data-m="list"]'); await p.click('.docket.pickup')
         await p.wait_for_selector('text=Offer My Shift'); await p.click('[data-act="propose"]')
         await p.fill('#c_start','06:30'); 
         await p.screenshot(path='shots/07b-offer-my-shift.png')
         await p.click('#pbtn'); await p.wait_for_selector('text=Shifts you offered')
         await p.click('[data-act="close"]')
         await logout(p); await login(p,'Ana Silva','A100')
-        await p.screenshot(path='shots/08-dash-ana.png',full_page=True)
+        await p.click('.tabbar [data-view="activity"]'); await p.screenshot(path='shots/08-dash-ana.png',full_page=True)
         await p.click('.tabbar [data-view="notifications"]'); await p.screenshot(path='shots/09-notes.png',full_page=True)
         await p.click('.tabbar [data-view="activity"]'); await p.click('.li >> nth=0')
         await p.wait_for_selector('[data-act="select"]'); await p.screenshot(path='shots/10-cands.png',full_page=False)
@@ -86,7 +89,7 @@ async def main():
         print(await p.inner_text('#modals'))
         # empty day -> new offer for that day; non-empty day -> list + New offer button
         for _ in range(4): await p.keyboard.press('Escape')
-        await p.click('.tabbar [data-view="calendar"]')
+        await p.click('.tabbar [data-view="offers"]')
         await p.click('[data-d="2026-12-29"]'); await p.wait_for_selector('text=What would you like to post for')
         await p.click('[data-t="giveaway"]'); assert await p.input_value('#c_date')=='2026-12-29'
         await p.keyboard.press('Escape')
@@ -102,8 +105,8 @@ async def main():
         # desktop
         for _ in range(4): await p.keyboard.press('Escape')
         await p.set_viewport_size({'width':1360,'height':860})
-        await p.click('.side [data-view="calendar"]'); await p.wait_for_timeout(300); await p.screenshot(path='shots/14-desk-cal.png')
-        await p.click('.side [data-view="dashboard"]'); await p.wait_for_timeout(300); await p.screenshot(path='shots/15-desk-dash.png')
+        await p.click('.side [data-view="offers"]'); await p.wait_for_timeout(300); await p.screenshot(path='shots/14-desk-cal.png')
+        await p.click('.side [data-view="activity"]'); await p.wait_for_timeout(300); await p.screenshot(path='shots/15-desk-dash.png')
         await b.close()
 asyncio.run(main())
 print('ERRORS:',errs)

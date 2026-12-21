@@ -143,7 +143,9 @@ h2{font-size:18px;font-weight:700;margin:0}
 .docket.closed::before{background:var(--line)}
 .docket:hover{border-color:var(--ink-3)}
 .docket:active{transform:scale(.99)}
-.docket .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.docket .row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.docket .type{white-space:nowrap}
+.docket .status{white-space:normal;max-width:100%}
 .docket .time{font-size:26px;font-weight:700;font-stretch:72%;line-height:1.1;margin:8px 0 2px;letter-spacing:-.005em}
 .docket .date{font-weight:600;color:var(--ink-2)}
 .docket .meta{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink-3)}
@@ -327,8 +329,8 @@ var STATUS_HELP = {
 /* ---------------- state ---------------- */
 var S = {
   me: null, data: { offers: [], interests: [], proposals: [], notifications: [], history: [] },
-  loaded: false, view: 'dashboard', filter: 'all', mode: 'calendar',
-  myShift: { date: '', period: '' }, actTab: 'attention', online: true, syncing: false, discOpen: false
+  loaded: false, view: 'offers', filter: 'all', mode: 'calendar',
+  myShift: { date: '', period: '' }, actTab: 'mine', online: true, syncing: false, discOpen: false
 };
 var modals = [];
 var busy = {};
@@ -559,10 +561,9 @@ function render() {
   var app = $('#app');
   if (!S.me) { app.innerHTML = loginView(); return; }
   var unread = unreadCount();
-  var nav = [
-    ['dashboard', 'home', 'Dashboard'], ['calendar', 'calendar', 'Calendar'], ['offers', 'list', 'Offers'],
-    ['activity', 'activity', 'My Activity'], ['notifications', 'bell', 'Notifications']
-  ];
+  var attention = S.loaded ? activity().attention.length : 0;
+  var nav = [['offers', 'calendar', 'Offers'], ['activity', 'user', 'My Activity'], ['notifications', 'bell', 'Notifications']];
+  var badge = function (v) { return v === 'notifications' ? unread : v === 'activity' ? attention : 0; };
   var scrollY = window.scrollY;
   app.innerHTML =
     '<div class="shell">' +
@@ -570,7 +571,7 @@ function render() {
         '<div class="word">SHIFTBOARD<small>Team shift board</small></div>' +
         '<nav aria-label="Main">' + nav.map(function (n) {
           return '<button data-act="nav" data-view="' + n[0] + '"' + (S.view === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[1]) + n[2] +
-            (n[0] === 'notifications' && unread ? '<span class="count">' + unread + '</span>' : '') + '</button>';
+            (badge(n[0]) ? '<span class="count">' + badge(n[0]) + '</span>' : '') + '</button>';
         }).join('') + '</nav>' +
         '<button class="new" data-act="create">' + ic('plus') + 'New offer</button>' +
         '<button class="me" data-act="logout" aria-label="Your account: ' + h(S.me.full_name) + ', ID ' + h(S.me.employee_id) + '. Log out"><span class="avatar">' + h(initials(S.me.full_name)) + '</span><div><b>' + h(S.me.full_name) + '</b><span class="muted">ID ' + h(S.me.employee_id) + '</span></div>' +
@@ -593,7 +594,7 @@ function render() {
       '</div>' +
       '<nav class="tabbar" aria-label="Main">' + nav.map(function (n) {
         return '<button data-act="nav" data-view="' + n[0] + '"' + (S.view === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[1]) +
-          (n[0] === 'notifications' && unread ? '<span class="badge">' + unread + '</span>' : '') + '<span>' + (n[0] === 'activity' ? 'Activity' : n[2]) + '</span></button>';
+          (badge(n[0]) ? '<span class="badge">' + badge(n[0]) + '</span>' : '') + '<span>' + n[2] + '</span></button>';
       }).join('') + '</nav>' +
       '<button class="fab" data-act="create">' + ic('plus') + 'New offer</button>' +
     '</div>';
@@ -604,11 +605,9 @@ function render() {
 function viewHTML() {
   if (!S.loaded) return '<div class="page-head"><div><h1>Loading…</h1><p class="sub">Getting the latest offers.</p></div></div><div class="dockets"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   switch (S.view) {
-    case 'calendar': return calendarView();
-    case 'offers': return offersView();
     case 'activity': return activityView();
     case 'notifications': return notificationsView();
-    default: return dashboardView();
+    default: return calendarView();
   }
 }
 
@@ -655,55 +654,7 @@ function emptyState(title, text, cta) {
   return '<div class="empty panel"><h3>' + h(title) + '</h3><p>' + h(text) + '</p>' + (cta || '') + '</div>';
 }
 
-/* ----- dashboard ----- */
-function dashboardView() {
-  var me = S.me.employee_id;
-  var avail = openOffers().filter(function (o) { return !mine(o); });
-  var A = activity();
-  var newInt = 0;
-  D().offers.forEach(function (o) { if (mine(o) && isOpen(o)) newInt += cands(o).length; });
-  var nego = D().offers.filter(function (o) { return o.status === 'selected' && (mine(o) || o.selected_employee_id === me); });
-  var upcoming = D().offers.filter(function (o) {
-    return (mine(o) && (isOpen(o) || o.status === 'selected')) || (o.selected_employee_id === me && o.status === 'selected');
-  }).sort(sortByShift);
-  var myOfferIds = {};
-  D().offers.forEach(function (o) { if (mine(o) || o.selected_employee_id === me) myOfferIds[o.id] = 1; });
-  D().interests.concat(D().proposals).forEach(function (x) { if (x.employee_id === me) myOfferIds[x.offer_id] = 1; });
-  var recent = D().history.filter(function (x) { return myOfferIds[x.offer_id]; })
-    .sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; }).slice(0, 6);
-  var hello = new Date(now() + 36e6).getUTCHours();
-  hello = hello < 12 ? 'Good morning' : hello < 18 ? 'Good afternoon' : 'Good evening';
-
-  return '<div class="page-head"><div><h1>' + hello + ', ' + h(S.me.full_name.split(' ')[0]) + '</h1><p class="sub">' + SB.fmtDate(todayStr(), true) + '. Always check your official roster.</p></div></div>' +
-    '<div class="notice firm" style="margin-bottom:16px">' + ic('info', 'sm') + '<p>' + h(DISCLAIMER) + '</p></div>' +
-    '<div class="stats">' +
-      stat(avail.length, 'Available offers', 'offers') +
-      stat(newInt, 'Interests on your offers', 'activity', 'attention') +
-      stat(nego.length, 'Awaiting supervisor approval', 'activity', 'attention') +
-      stat(upcoming.length, 'Upcoming shifts in offers', 'activity', 'mine') +
-    '</div>' +
-    '<div class="grid2">' +
-      '<div>' +
-        '<div class="section"><div class="section-head"><h2>Needs your attention</h2>' + (A.attention.length > 3 ? '<button class="link" data-act="nav" data-view="activity">See all</button>' : '') + '</div>' +
-        (A.attention.length ? '<div class="panel list">' + A.attention.slice(0, 4).map(function (x) { return liOffer(x.o, x.why); }).join('') + '</div>'
-          : emptyState('You are all caught up', 'Nothing needs your action right now.')) + '</div>' +
-        '<div class="section"><div class="section-head"><h2>Latest available offers</h2><button class="link" data-act="nav" data-view="offers">Browse all</button></div>' +
-        (avail.length ? '<div class="dockets">' + avail.slice(0, 4).map(function (o) { return docket(o); }).join('') + '</div>'
-          : emptyState('No offers from others right now', 'When a teammate posts a shift, it will appear here.', '<button class="btn primary" data-act="create">' + ic('plus') + 'Post a shift</button>')) + '</div>' +
-      '</div>' +
-      '<div>' +
-        '<div class="section"><div class="section-head"><h2>Upcoming shifts in your offers</h2></div>' +
-        (upcoming.length ? '<div class="panel list">' + upcoming.slice(0, 5).map(function (o) { return liOffer(o, SB.STATUS_LABEL[o.status]); }).join('') + '</div>'
-          : emptyState('No shifts in play', 'Shifts you post or get selected for will show here.')) + '</div>' +
-        '<div class="section"><div class="section-head"><h2>Recent activity</h2></div>' +
-        (recent.length ? '<div class="panel list">' + recent.map(liHistory).join('') + '</div>'
-          : emptyState('No activity yet', 'Your posts, interests and updates will show here.')) + '</div>' +
-      '</div>' +
-    '</div>';
-}
-function stat(n, label, view, tab) {
-  return '<button class="stat" data-act="nav" data-view="' + view + '"' + (tab ? ' data-tab="' + tab + '"' : '') + '><div class="n">' + n + '</div><div class="l">' + h(label) + '</div></button>';
-}
+/* ----- (dashboard merged into My Activity) ----- */
 function liOffer(o, why) {
   return '<button class="li" data-act="open" data-id="' + h(o.id) + '"><span class="dot ' + o.type + '"></span><span class="body"><span class="t">' +
     SB.TYPE_LABEL[o.type] + ', ' + SB.offerShift(o) + '</span><br><span class="s">' + h(why) + '</span></span>' + ic('right', 'sm') + '</button>';
@@ -713,14 +664,6 @@ var ACTION_TEXT = {
   sms_generated: 'SMS drafts generated', completed: 'marked as Completed', not_completed: 'marked as Not Completed',
   reopened: 'offer available again', cancelled: 'cancelled the offer', expired: 'offer expired'
 };
-function liHistory(x) {
-  var o = offerById(x.offer_id);
-  var who = x.actor_id === S.me.employee_id ? 'You' : x.actor_id === 'system' ? '' : x.actor_name;
-  var t = (who ? who + ' ' : '') + ACTION_TEXT[x.action];
-  t = t.charAt(0).toUpperCase() + t.slice(1);
-  return '<button class="li" data-act="open" data-id="' + h(x.offer_id) + '"><span class="dot ' + (o ? o.type : '') + '"></span><span class="body"><span class="t">' + h(t) + '</span><br><span class="s">' +
-    (o ? SB.TYPE_LABEL[o.type] + ', ' + SB.offerShift(o) + ', ' : '') + ago(x.created_at) + '</span></span></button>';
-}
 
 /* ----- filters ----- */
 function filterBar() {
@@ -748,7 +691,7 @@ function filterBar() {
 
 /* ----- calendar ----- */
 function calendarView() {
-  return '<div class="page-head"><div><h1>Shift Calendar</h1><p class="sub">The next 4 weeks. Tap a day to see its offers or post one.</p></div>' +
+  return '<div class="page-head"><div><h1>Offers</h1><p class="sub">Open shifts from the whole team for the next 4 weeks. Tap a day to see them or post one.</p></div>' +
     '<div class="seg" role="group" aria-label="View"><button data-act="mode" data-m="calendar" aria-pressed="' + (S.mode === 'calendar') + '">' + ic('calendar', 'sm') + 'Calendar</button>' +
     '<button data-act="mode" data-m="list" aria-pressed="' + (S.mode === 'list') + '">' + ic('list', 'sm') + 'List</button></div></div>' +
     filterBar() + '<div style="margin-top:14px">' + (S.mode === 'list' ? offerList() : calendarGrid()) + '</div>';
@@ -793,16 +736,13 @@ function offerList() {
       '<div class="dockets">' + groups[d].map(function (o) { return docket(o, { note: S.filter !== 'all' && o.type === 'swap' && S.myShift.date ? (matchesMyShift(o) ? 'Matches your shift' : 'Alternative') : '' }); }).join('') + '</div></div>';
   }).join('');
 }
-function offersView() {
-  return '<div class="page-head"><div><h1>Available Offers</h1><p class="sub">Everything still open, soonest shift first.</p></div>' +
-    '<button class="btn primary sm" data-act="create">' + ic('plus', 'sm') + 'New offer</button></div>' + filterBar() + '<div style="margin-top:4px">' + offerList() + '</div>';
-}
 
 /* ----- activity ----- */
 function activityView() {
   var A = activity();
-  var tabs = [['attention', 'Needs attention'], ['mine', 'My offers'], ['interested', 'Interested in'], ['swapsIn', 'Swaps received'],
+  var tabs = [['mine', 'My offers'], ['interested', 'Responded to'], ['swapsIn', 'Swaps received'],
     ['swapsOut', 'Swaps proposed'], ['completed', 'Completed'], ['ended', 'Expired and unsuccessful']];
+  if (S.actTab === 'attention') S.actTab = 'mine';
   var cur = S.actTab;
   var items = A[cur];
   var body;
@@ -810,22 +750,24 @@ function activityView() {
     var e = {
       attention: ['Nothing waiting on you', 'You will see offers here when you need to choose someone, send an SMS or report a result.'],
       mine: ['You have no active offers', 'Post a giveaway, pick up or swap to get started.'],
-      interested: ['No interests yet', 'Tap "I\'m Interested" on a giveaway or pick up to join the list.'],
+      interested: ['Nothing here yet', 'Giveaways you are interested in and pick up requests you offered a shift to show here.'],
       swapsIn: ['No swap proposals yet', 'Proposals on your swap offers will show here.'],
       swapsOut: ['No swap proposals sent', 'Open a swap offer and propose one of your shifts.'],
       completed: ['No completed arrangements', 'Arrangements reported as approved will be kept here.'],
       ended: ['Nothing here', 'Expired, cancelled and unsuccessful offers are kept here for reference.']
     }[cur];
     body = emptyState(e[0], e[1], cur === 'mine' ? '<button class="btn primary" data-act="create">' + ic('plus') + 'New offer</button>' : '');
-  } else if (cur === 'attention') {
-    body = '<div class="panel list">' + items.map(function (x) { return liOffer(x.o, x.why); }).join('') + '</div>';
   } else {
     body = '<div class="dockets">' + items.map(function (o) { return docket(o, { note: activityNote(o, cur) }); }).join('') + '</div>';
   }
-  return '<div class="page-head"><div><h1>My Activity</h1><p class="sub">' + h(S.me.full_name) + ', ID ' + h(S.me.employee_id) + '</p></div></div>' +
+  return '<div class="page-head"><div><h1>My Activity</h1><p class="sub">' + h(S.me.full_name) + ', ID ' + h(S.me.employee_id) + '. Always check your official roster.</p></div></div>' +
+    '<div class="section" style="margin-top:0"><div class="section-head"><h2>Needs your attention</h2>' + (A.attention.length ? '<span class="muted">' + A.attention.length + '</span>' : '') + '</div>' +
+    (A.attention.length ? '<div class="panel list">' + A.attention.map(function (x) { return liOffer(x.o, x.why); }).join('') + '</div>'
+      : '<div class="panel" style="color:var(--ink-2);font-size:14px">' + ic('check', 'sm') + ' You are all caught up. Nothing needs your action right now.</div>') + '</div>' +
+    '<div class="section"><div class="section-head"><h2>Everything you are part of</h2></div>' +
     '<div class="chips" role="tablist">' + tabs.map(function (t) {
       return '<button class="chip" role="tab" data-act="tab" data-tab="' + t[0] + '" aria-pressed="' + (cur === t[0]) + '" aria-selected="' + (cur === t[0]) + '">' + t[1] + ' <span class="n">' + A[t[0]].length + '</span></button>';
-    }).join('') + '</div><div style="margin-top:14px">' + body + '</div>';
+    }).join('') + '</div><div style="margin-top:14px">' + body + '</div></div>';
 }
 function activityNote(o, tab) {
   var me = S.me.employee_id;
@@ -1296,7 +1238,7 @@ var ACT = {
   nav: function (el) {
     S.view = el.getAttribute('data-view');
     if (el.getAttribute('data-tab')) S.actTab = el.getAttribute('data-tab');
-    if (S.view === 'offers') S.mode = 'list';
+    if (S.view === 'offers') S.mode = 'calendar'; // the Offers tab always opens on the calendar
     closeAll(); render(); window.scrollTo(0, 0);
   },
   disc: function () { S.discOpen = !S.discOpen; render(); },
@@ -1460,7 +1402,7 @@ function doLogin(confirmName) {
     if (r.ok) {
       S.me = r.data.employee;
       try { localStorage.setItem('shiftboard_me', JSON.stringify(S.me)); } catch (e) {}
-      S.view = 'dashboard'; render(); sync(); startPolling();
+      S.view = 'offers'; S.mode = 'calendar'; render(); sync(); startPolling();
       toast('Signed in as ' + S.me.full_name);
     } else if (r.code === 'NAME_MISMATCH') {
       msg.innerHTML = '<div class="notice" style="margin-bottom:14px">' + ic('alert', 'sm') + '<div><p>Employee ID ' + h(id.trim().toUpperCase()) + ' is registered as <b>' + h(r.extra.registered_name) + '</b>.</p>' +
