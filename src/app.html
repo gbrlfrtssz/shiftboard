@@ -554,7 +554,7 @@ function render() {
   app.innerHTML =
     '<div class="shell">' +
       '<aside class="side">' +
-        '<div class="word">SHIFTBOARD<small>Harvest team shift board</small></div>' +
+        '<div class="word">SHIFTBOARD<small>Team shift board</small></div>' +
         '<nav aria-label="Main">' + nav.map(function (n) {
           return '<button data-act="nav" data-view="' + n[0] + '"' + (S.view === n[0] ? ' aria-current="page"' : '') + '>' + ic(n[1]) + n[2] +
             (n[0] === 'notifications' && unread ? '<span class="count">' + unread + '</span>' : '') + '</button>';
@@ -602,7 +602,7 @@ function viewHTML() {
 /* ----- login ----- */
 function loginView() {
   return '<div class="login">' +
-    '<div class="login-top"><div class="word">SHIFTBOARD<small style="font-size:14px">Harvest team shift board</small></div></div>' +
+    '<div class="login-top"><div class="word">SHIFTBOARD<small style="font-size:14px">Team shift board</small></div></div>' +
     '<div class="login-card"><div class="in">' +
       '<h1>Welcome to SHIFTBOARD</h1><p class="sub" style="margin-bottom:22px">Enter your employee details to access the shift coordination board.</p>' +
       '<form id="loginForm" novalidate>' +
