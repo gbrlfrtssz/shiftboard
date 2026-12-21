@@ -308,7 +308,7 @@ var SB = (function () {
     var ids = {};
     offers.forEach(function (o) { ids[o.id] = 1; });
     var pick = function (t) { return self.s.all(t).filter(function (x) { return ids[x.offer_id]; }); };
-    var notes = this.s.all('notifications').filter(function (n) { return n.employee_id === id; });
+    var notes = this.s.all('notifications').filter(function (n) { return n.employee_id === id && n.read !== '2'; }); // '2' = cleared
     notes = notes.slice(-150);
     return {
       server_time: iso(this.now),
@@ -540,12 +540,21 @@ var SB = (function () {
     var me = this.actor(req);
     var ids = req.ids || null, self = this, n = 0;
     this.where('notifications', function (x) {
-      return x.employee_id === me.employee_id && x.read !== '1' && (!ids || ids.indexOf(x.id) !== -1);
+      return x.employee_id === me.employee_id && x.read !== '1' && x.read !== '2' && (!ids || ids.indexOf(x.id) !== -1);
     }).forEach(function (x) { self.s.update('notifications', x.id, { read: '1' }); x.read = '1'; n++; });
     return { updated: n };
   };
 
-  var MUTATING = ['login', 'createOffer', 'expressInterest', 'submitProposal', 'selectCandidate',
+  /** Hides the employee's notifications from their list (kept in the sheet with read = '2'). */
+  Engine.prototype.clearNotifications = function (req) {
+    var me = this.actor(req);
+    var self = this, n = 0;
+    this.where('notifications', function (x) { return x.employee_id === me.employee_id && x.read !== '2'; })
+      .forEach(function (x) { self.s.update('notifications', x.id, { read: '2' }); x.read = '2'; n++; });
+    return { cleared: n };
+  };
+
+  var MUTATING = ['clearNotifications', 'login', 'createOffer', 'expressInterest', 'submitProposal', 'selectCandidate',
     'markCompleted', 'markNotCompleted', 'cancelOffer', 'markRead', 'sweep'];
 
   /** Single entry point. Returns {ok:true, data} or {ok:false, code, error, extra} */

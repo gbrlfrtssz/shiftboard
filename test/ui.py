@@ -1,6 +1,10 @@
 import asyncio, os
 from playwright.async_api import async_playwright
-URL='file://'+os.path.abspath('dist/index.html')
+import re
+_h=open('dist/index.html').read()
+_h=re.sub(r'var API_URL = "[^"]*";','var API_URL = "";',_h)  # demo mode: never touch the live sheet
+open('/tmp/sb_test.html','w').write(_h)
+URL='file:///tmp/sb_test.html'
 errs=[]
 async def login(p,name,eid):
     await p.fill('#lname',name); await p.fill('#lid',eid); await p.click('#loginBtn')
@@ -80,6 +84,21 @@ async def main():
         await p.click('[data-act="select"]'); await p.click('#cfm'); await p.wait_for_selector('.sms'); await p.wait_for_timeout(400)
         await p.screenshot(path='shots/17-pickup-sms.png')
         print(await p.inner_text('#modals'))
+        # empty day -> new offer for that day; non-empty day -> list + New offer button
+        for _ in range(4): await p.keyboard.press('Escape')
+        await p.click('.tabbar [data-view="calendar"]')
+        await p.click('[data-d="2026-12-29"]'); await p.wait_for_selector('text=What would you like to post for')
+        await p.click('[data-t="giveaway"]'); assert await p.input_value('#c_date')=='2026-12-29'
+        await p.keyboard.press('Escape')
+        await p.click('[data-d="2026-12-30"]'); await p.wait_for_selector('[data-act="createOn"]')
+        await p.screenshot(path='shots/18-day-list.png')
+        await p.keyboard.press('Escape')
+        # clear notifications
+        await p.click('.tabbar [data-view="notifications"]'); await p.click('[data-act="clearNotes"]'); await p.click('#cfm')
+        await p.wait_for_selector('text=No notifications yet')
+        # account menu
+        await p.click('.top .avatar'); await p.wait_for_selector('text=Employee ID A100'); await p.screenshot(path='shots/19-account.png')
+        await p.keyboard.press('Escape')
         # desktop
         for _ in range(4): await p.keyboard.press('Escape')
         await p.set_viewport_size({'width':1360,'height':860})

@@ -76,7 +76,9 @@ svg.i.sm{width:16px;height:16px}
   .side nav button[aria-current="page"]{background:var(--brand-bg);color:var(--brand)}
   .side nav .count{margin-left:auto;background:var(--brand);color:#fff;font-size:11px;border-radius:9px;padding:1px 7px}
   .side .new{margin:16px 0;height:46px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
-  .side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line-2)}
+  .side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--line-2);text-align:left;width:100%;border-radius:10px}
+  .side .me:hover{background:var(--paper)}
+  .side .me svg{color:var(--ink-3)}
   .side .me .avatar{background:var(--brand);color:#fff}
   .side .me div{flex:1;min-width:0;font-size:13px}
   .side .me b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -191,7 +193,7 @@ h2{font-size:18px;font-weight:700;margin:0}
 .day.other{background:transparent;border-style:dashed;opacity:.55}
 .day.past{opacity:.45}
 .day.today{border:2px solid var(--brand)}
-.day.has{cursor:pointer}
+.day{cursor:pointer}
 .day .cnts{margin-top:auto;display:flex;flex-wrap:wrap;gap:3px}
 .cnt{font-size:11.5px;font-weight:700;color:#fff;border-radius:5px;padding:1px 5px;line-height:1.35}
 .cnt.g{background:var(--green)} .cnt.b{background:var(--blue)} .cnt.o{background:var(--orange)}
@@ -560,15 +562,15 @@ function render() {
             (n[0] === 'notifications' && unread ? '<span class="count">' + unread + '</span>' : '') + '</button>';
         }).join('') + '</nav>' +
         '<button class="new" data-act="create">' + ic('plus') + 'New offer</button>' +
-        '<div class="me"><span class="avatar">' + h(initials(S.me.full_name)) + '</span><div><b>' + h(S.me.full_name) + '</b><span class="muted">ID ' + h(S.me.employee_id) + '</span></div>' +
-        '<button class="iconbtn" data-act="logout" title="Switch employee" aria-label="Switch employee">' + ic('logout') + '</button></div>' +
+        '<button class="me" data-act="logout" aria-label="Your account: ' + h(S.me.full_name) + ', ID ' + h(S.me.employee_id) + '. Log out"><span class="avatar">' + h(initials(S.me.full_name)) + '</span><div><b>' + h(S.me.full_name) + '</b><span class="muted">ID ' + h(S.me.employee_id) + '</span></div>' +
+        ic('logout') + '</button>' +
       '</aside>' +
       '<div class="main">' +
         '<header class="top"><div class="top-row">' +
           '<div class="word">SHIFTBOARD</div><span class="sp"></span>' +
           '<span id="syncdot" class="syncdot"></span>' +
           '<button class="iconbtn" data-act="nav" data-view="notifications" aria-label="Notifications, ' + unread + ' unread">' + ic('bell') + (unread ? '<span class="badge">' + unread + '</span>' : '') + '</button>' +
-          '<button class="avatar" data-act="logout" aria-label="Signed in as ' + h(S.me.full_name) + '. Switch employee">' + h(initials(S.me.full_name)) + '</button>' +
+          '<button class="avatar" data-act="logout" aria-label="Your account: ' + h(S.me.full_name) + '. Log out">' + h(initials(S.me.full_name)) + '</button>' +
         '</div>' +
         '<div class="disc"><div class="disc-in">' + ic('info', 'sm') + '<div style="flex:1">' +
           (S.discOpen ? '<span>' + h(DISCLAIMER) + '</span>'
@@ -836,7 +838,8 @@ function notificationsView() {
   var list = D().notifications.slice().sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; });
   var unread = unreadCount();
   return '<div class="page-head"><div><h1>Notifications</h1><p class="sub">' + (unread ? plural(unread, 'unread notification') : 'You are up to date') + '</p></div>' +
-    (unread ? '<button class="btn ghost sm" data-act="readAll">' + ic('check', 'sm') + 'Mark all as read</button>' : '') + '</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (unread ? '<button class="btn ghost sm" data-act="readAll">' + ic('check', 'sm') + 'Mark all as read</button>' : '') +
+    (list.length ? '<button class="btn danger sm" data-act="clearNotes">' + ic('x', 'sm') + 'Clear all</button>' : '') + '</div></div>' +
     (list.length ? list.map(function (n) {
       return '<button class="note ' + (n.read === '1' ? 'read' : 'unread') + '" data-act="note" data-id="' + h(n.id) + '" data-offer="' + h(n.offer_id) + '"><span class="nd"></span><span><p>' + h(n.message) + '</p><div class="when">' + ago(n.created_at) + (n.read === '1' ? '' : ', unread') + '</div></span></button>';
     }).join('') : emptyState('No notifications yet', 'You will be notified here when someone responds to your offers or selects you.'));
@@ -1051,18 +1054,13 @@ function smsModal(id) {
       var p = o.selected_proposal_id ? proposalById(o.selected_proposal_id) : null;
       var d = SB.smsDrafts(o, p);
       var iAmCreator = mine(o);
-      var cards = [
-        { who: d.creator, mineFlag: iAmCreator, k: 'c' },
-        { who: d.other, mineFlag: !iAmCreator, k: 'o' }
-      ].sort(function (a, b) { return b.mineFlag - a.mineFlag; });
+      var my = iAmCreator ? d.creator : d.other, other = iAmCreator ? d.other : d.creator;
       return '<div class="sheet-body">' +
         '<div class="notice firm">' + ic('alert', 'sm') + '<p><b>' + h(SMS_REMINDER) + '</b></p></div>' +
         '<div class="flabel" style="margin:16px 0 8px">Arrangement</div>' + arrangement(o, p) +
-        '<p class="muted" style="font-size:13px;margin:12px 0 0">Each person sends their own message to the supervisor. SHIFTBOARD never sends SMS for you.</p>' +
-        cards.map(function (c) {
-          return '<div class="sms' + (c.mineFlag ? ' mine' : '') + '"><div class="sms-h"><span>' + (c.mineFlag ? 'Your message' : 'Message for ' + h(c.who.name)) + '</span>' +
-            '<button class="btn ' + (c.mineFlag ? 'primary' : 'ghost') + ' sm" data-act="copy" data-k="' + c.k + '" data-id="' + h(o.id) + '">' + ic('copy', 'sm') + 'Copy Message</button></div><pre>' + h(c.who.text) + '</pre></div>';
-        }).join('') +
+        '<div class="sms mine"><div class="sms-h"><span>Your message</span>' +
+          '<button class="btn primary sm" data-act="copy" data-k="' + (iAmCreator ? 'c' : 'o') + '" data-id="' + h(o.id) + '">' + ic('copy', 'sm') + 'Copy Message</button></div><pre>' + h(my.text) + '</pre></div>' +
+        '<p class="muted" style="font-size:13px;margin:12px 0 0">' + h(other.name) + ' has their own message in SHIFTBOARD and sends it separately. SHIFTBOARD never sends SMS for you.</p>' +
         '<p class="muted" style="font-size:12.5px;margin-top:12px">Drafts generated ' + SB.fmtDateTime(o.sms_generated_at) + '.</p></div>';
     }
   });
@@ -1078,13 +1076,13 @@ function copyText(t) {
 }
 
 /* ----- create offer ----- */
-function createModal(type) {
-  var st = { type: type || null, date: '', start: '', end: '', period: '', hasPref: false, pdate: '', pstart: '', pend: '', pperiod: '', rid: reqId(), err: '' };
+function createModal(type, date) {
+  var st = { type: type || null, date: date || '', start: '', end: '', period: '', hasPref: false, pdate: '', pstart: '', pend: '', pperiod: '', rid: reqId(), err: '' };
   openModal({
     title: function () { return st.type ? 'New ' + SB.TYPE_LABEL[st.type] + ' offer' : 'New offer'; },
     body: function () {
       if (!st.type) {
-        return '<div class="sheet-body"><p class="sub" style="margin-bottom:14px">What would you like to post?</p><div class="typepick">' +
+        return '<div class="sheet-body"><p class="sub" style="margin-bottom:14px">What would you like to post' + (st.date ? ' for <b>' + SB.fmtDate(st.date, true) + '</b>' : '') + '?</p><div class="typepick">' +
           '<button data-act="ctype" data-t="giveaway"><span class="ic g">' + ic('giveaway') + '</span><span><b>Giveaway</b><span>Give away one of your rostered shifts to someone else.</span></span></button>' +
           '<button data-act="ctype" data-t="pickup"><span class="ic b">' + ic('pickup') + '</span><span><b>Pick Up</b><span>Ask for a shift. Choose the day, and a time if you have one in mind.</span></span></button>' +
           '<button data-act="ctype" data-t="swap"><span class="ic o">' + ic('swap') + '</span><span><b>Swap</b><span>Exchange one of your shifts for someone else\'s.</span></span></button>' +
@@ -1303,17 +1301,24 @@ var ACT = {
   msPeriod: function (el) { var p = el.getAttribute('data-p'); S.myShift.period = S.myShift.period === p ? '' : p; render(); },
   day: function (el) {
     var d = el.getAttribute('data-d');
+    var past = d < todayStr();
     var list = applyFilter(openOffers()).filter(function (o) { return o.shift_date === d; });
-    if (!list.length) return;
+    if (!list.length) {
+      if (past) { toast('That day has passed, so offers cannot be posted for it.', true); return; }
+      createModal(null, d); // empty day: go straight to a new offer for that day
+      return;
+    }
     openModal({
       live: true,
       title: function () { return SB.fmtDate(d, true); },
       body: function () {
         var l = applyFilter(openOffers()).filter(function (o) { return o.shift_date === d; });
-        return '<div class="sheet-body"><div class="dockets" style="grid-template-columns:1fr">' + (l.length ? l.map(function (o) { return docket(o); }).join('') : emptyState('No open offers', 'Offers for this day have closed.')) + '</div></div>';
+        return '<div class="sheet-body"><div class="dockets" style="grid-template-columns:1fr">' + (l.length ? l.map(function (o) { return docket(o); }).join('') : emptyState('No open offers', 'Offers for this day have closed.')) + '</div></div>' +
+          (past ? '' : '<div class="sheet-foot"><button class="btn primary" data-act="createOn" data-d="' + d + '">' + ic('plus') + 'New offer on ' + SB.fmtDate(d) + '</button></div>');
       }
     });
   },
+  createOn: function (el) { createModal(null, el.getAttribute('data-d')); },
   open: function (el) { offerModal(el.getAttribute('data-id')); },
   close: function () { closeModal(); },
   scrim: function (el, ev) { if (ev.target === el) closeModal(); },
@@ -1387,11 +1392,28 @@ var ACT = {
       else if (r) toast(r.error, true);
     });
   },
+  clearNotes: function () {
+    confirmModal({
+      title: 'Clear all notifications?',
+      html: '<p style="margin:0">Your notification list will be emptied. Your offers and their history are not affected.</p>',
+      danger: true, cancel: 'Keep them', confirm: 'Clear all',
+      onConfirm: function (b) {
+        run('clearNotes', 'clearNotifications', {}, b).then(function (r) {
+          if (!r) return;
+          closeModal();
+          if (r.ok) { D().notifications = []; render(); toast('Notifications cleared'); }
+          else toast(r.code === 'BAD_ACTION' ? 'Clearing needs the latest SHIFTBOARD script. Ask the app owner to update it.' : r.error, true);
+        });
+      }
+    });
+  },
   logout: function () {
     confirmModal({
-      title: 'Switch employee?',
-      html: '<p style="margin:0">You are signed in as <b>' + h(S.me.full_name) + '</b> (ID ' + h(S.me.employee_id) + '). Your activity stays saved.</p>',
-      cancel: 'Stay', confirm: 'Switch employee',
+      title: 'Your account',
+      html: '<div style="display:flex;gap:12px;align-items:center"><span class="avatar" style="background:var(--brand);color:#fff;width:44px;height:44px;font-size:15px">' + h(initials(S.me.full_name)) + '</span>' +
+        '<div><b style="font-size:16px">' + h(S.me.full_name) + '</b><div class="muted">Employee ID ' + h(S.me.employee_id) + '</div></div></div>' +
+        '<p class="muted" style="margin:14px 0 0;font-size:13.5px">Logging out keeps all your offers and activity saved. Sign in again with the same name and ID.</p>',
+      cancel: 'Close', confirm: 'Log out', danger: true,
       onConfirm: function () {
         try { localStorage.removeItem('shiftboard_me'); } catch (e) {}
         S.me = null; S.loaded = false; S.data = { offers: [], interests: [], proposals: [], notifications: [], history: [] };

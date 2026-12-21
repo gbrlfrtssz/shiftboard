@@ -131,4 +131,8 @@ assert.equal(call({ action: 'createOffer', actor: B, type: 'giveaway', shift_dat
 // mark read
 assert.ok(ok(call({ action: 'markRead', actor: B })).updated > 0);
 
+// clear notifications
+assert.ok(ok(call({ action: 'clearNotifications', actor: B })).cleared > 0);
+assert.equal(ok(call({ action: 'sync', actor: B })).notifications.length, 0);
+assert.equal(ok(call({ action: 'markRead', actor: B })).updated, 0);
 console.log('All core tests passed');
